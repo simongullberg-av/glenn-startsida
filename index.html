@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172d20">
+<title>Glenns Craft World</title>
+<style>
+:root{--ink:#f5f0d7;--green:#4d8d3c;--deep:#172d20;--gold:#e5bd55}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(180deg,rgba(10,25,17,.36),rgba(8,19,14,.9)),repeating-linear-gradient(0deg,#305f32 0 64px,#2a542e 64px 128px);display:flex;align-items:center;justify-content:center;padding:24px}
+.scene{width:min(1050px,100%);text-align:center}
+.banner{display:inline-block;background:#68472c;border:8px solid #392819;box-shadow:0 10px 0 #251b13, inset 0 0 0 4px #a87945;padding:18px 34px;margin-bottom:26px}
+h1{font-size:clamp(2rem,6vw,4.2rem);line-height:1;margin:0;text-shadow:4px 4px #27391e;letter-spacing:2px}
+.sub{margin:16px 0 0;color:#f8e9ae;font-weight:700;letter-spacing:2px}
+.clock{font-size:clamp(1.7rem,5vw,3rem);font-weight:800;text-shadow:3px 3px #1c2a1c;margin:12px 0 0}
+.date{font-weight:700;color:#e5edcc;margin:2px 0 30px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:780px;margin:0 auto}
+.tile{min-height:190px;text-decoration:none;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;border:6px solid rgba(0,0,0,.4);box-shadow:0 9px 0 rgba(0,0,0,.35),inset 0 0 0 4px rgba(255,255,255,.15);transition:transform .12s,filter .12s}
+.tile:hover,.tile:focus-visible{transform:translateY(-4px);filter:brightness(1.12);outline:4px solid #fff;outline-offset:3px}
+.tile:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.tile .emoji{font-size:clamp(2.7rem,7vw,4.6rem);filter:drop-shadow(3px 4px rgba(0,0,0,.3))}
+.tile strong{font-size:clamp(1.3rem,3vw,2rem);text-shadow:2px 3px rgba(0,0,0,.4)}
+.skolon{background:#397c39}.google{background:#315c9b}.classroom{background:#b96b27}.blooket{background:#7047a0}
+.footer{margin-top:30px;color:#d9e7c9;font-size:.95rem;text-shadow:1px 2px #172d20}
+@media(max-width:560px){body{padding:16px}.grid{gap:12px}.tile{min-height:145px}.banner{padding:16px 18px;border-width:6px}}
+</style>
+</head>
+<body>
+<main class="scene">
+  <header>
+    <div class="banner">
+      <h1>GLENNS CRAFT WORLD</h1>
+      <p class="sub">VÄLKOMMEN, GLENN!</p>
+    </div>
+    <div class="clock" id="clock" aria-live="off">--:--</div>
+    <div class="date" id="date"></div>
+  </header>
+  <nav class="grid" aria-label="Glenns webbplatser">
+    <a class="tile skolon" href="https://skolon.se"><span class="emoji" aria-hidden="true">🎒</span><strong>Skolon</strong></a>
+    <a class="tile google" href="https://www.google.se"><span class="emoji" aria-hidden="true">🔎</span><strong>Google</strong></a>
+    <a class="tile classroom" href="https://classroom.google.com"><span class="emoji" aria-hidden="true">📚</span><strong>Google Classroom</strong></a>
+    <a class="tile blooket" href="https://www.blooket.com"><span class="emoji" aria-hidden="true">🎮</span><strong>Blooket</strong></a>
+  </nav>
+  <p class="footer">Välj en portal och kör igång! ⛏️</p>
+</main>
+<script>
+const clock=document.getElementById('clock'),date=document.getElementById('date');
+function tick(){const now=new Date();clock.textContent=new Intl.DateTimeFormat('sv-SE',{hour:'2-digit',minute:'2-digit'}).format(now);date.textContent=new Intl.DateTimeFormat('sv-SE',{weekday:'long',day:'numeric',month:'long'}).format(now);}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
