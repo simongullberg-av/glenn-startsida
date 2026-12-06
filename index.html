@@ -114,7 +114,7 @@ footer{text-align:center;color:#476a80;font-size:.86rem;margin-top:18px}
       <h3>Logga in på Glenns belöningskonto</h3>
       <p class="rewards-intro">Logga in en gång på varje dator. Sedan kommer sidan ihåg dig.</p>
       <form class="auth-form" id="loginForm">
-        <div class="field"><label for="loginEmail">E-post</label><input id="loginEmail" type="email" autocomplete="username" value="limpanproductions+glenn@gmail.com" required></div>
+        <div class="field"><label for="loginEmail">E-post</label><input id="loginEmail" type="email" autocomplete="username" placeholder="E-postadress" value="" required></div>
         <div class="field"><label for="loginPassword">Lösenord</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
         <button class="btn" id="loginButton" type="submit">Logga in</button>
       </form>
@@ -220,6 +220,8 @@ const authMessage = $("authMessage");
 const gameMessage = $("gameMessage");
 const loginForm = $("loginForm");
 const loginButton = $("loginButton");
+const savedEmail = localStorage.getItem("glennRewardsEmail");
+if (savedEmail) $("loginEmail").value = savedEmail;
 let activeUser = null;
 let playerRef = null;
 let stopProfileListener = null;
@@ -415,7 +417,9 @@ loginForm.addEventListener("submit",async event => {
   loginButton.disabled = true;
   loginButton.textContent = "Loggar in…";
   try {
-    await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value);
+    const email = $("loginEmail").value.trim();
+    localStorage.setItem("glennRewardsEmail",email);
+    await signInWithEmailAndPassword(auth,email,$("loginPassword").value);
     $("loginPassword").value = "";
   } catch(error) {
     showAuthError(error);
