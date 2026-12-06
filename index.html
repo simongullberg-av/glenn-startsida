@@ -62,7 +62,7 @@ footer{text-align:center;color:#476a80;font-size:.86rem;margin-top:18px}
     </nav>
   </section>
   <section class="weather" aria-label="Väderprognos">
-    <div class="weather-head"><h2>❄ Väder kommande dagar</h2><span class="weather-note">Stockholm · Uppdateras automatiskt</span></div>
+    <div class="weather-head"><h2>❄ Väder kommande dagar</h2><span class="weather-note">Upplands Väsby · Uppdateras automatiskt</span></div>
     <div id="forecast" class="forecast"><div class="status">Hämtar väderprognos…</div></div>
     <div id="weatherStatus" class="status">Prognos från Open-Meteo</div>
   </section>
@@ -76,7 +76,7 @@ const weatherText={0:['Klart','☀️'],1:['Mestadels klart','🌤️'],2:['Väx
 async function loadWeather(){
  const box=document.getElementById('forecast'),status=document.getElementById('weatherStatus');
  try{
-  const q='https://api.open-meteo.com/v1/forecast?latitude=59.3293&longitude=18.0686&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum&timezone=Europe%2FStockholm&forecast_days=5';
+  const q='https://api.open-meteo.com/v1/forecast?latitude=59.51839&longitude=17.91128&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum&timezone=Europe%2FStockholm&forecast_days=5';
   const response=await fetch(q,{cache:'no-store'});if(!response.ok)throw new Error('Väderdata kunde inte hämtas');
   const data=await response.json();const d=data.daily;if(!d||!d.time?.length)throw new Error('Ingen prognos tillgänglig');
   box.innerHTML=d.time.map((day,i)=>{
