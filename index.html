@@ -3,51 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#172d20">
+<meta name="theme-color" content="#eaf5fc">
 <title>Glenns Startsida</title>
 <style>
-:root{--ink:#f5f0d7;--green:#4d8d3c;--deep:#172d20;--gold:#e5bd55}
+:root{--ink:#15304a;--blue:#77b6da;--ice:#eaf6ff;--frost:#ffffffdb;--accent:#2f719a}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(180deg,rgba(10,25,17,.36),rgba(8,19,14,.9)),repeating-linear-gradient(0deg,#305f32 0 64px,#2a542e 64px 128px);display:flex;align-items:center;justify-content:center;padding:24px}
-.scene{width:min(1050px,100%);text-align:center}
-.banner{display:inline-block;background:#68472c;border:8px solid #392819;box-shadow:0 10px 0 #251b13, inset 0 0 0 4px #a87945;padding:18px 34px;margin-bottom:26px}
-h1{font-size:clamp(2rem,6vw,4.2rem);line-height:1;margin:0;text-shadow:4px 4px #27391e;letter-spacing:2px}
-.sub{margin:16px 0 0;color:#f8e9ae;font-weight:700;letter-spacing:2px}
-.clock{font-size:clamp(1.7rem,5vw,3rem);font-weight:800;text-shadow:3px 3px #1c2a1c;margin:12px 0 0}
-.date{font-weight:700;color:#e5edcc;margin:2px 0 30px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:780px;margin:0 auto}
-.tile{min-height:190px;text-decoration:none;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;border:6px solid rgba(0,0,0,.4);box-shadow:0 9px 0 rgba(0,0,0,.35),inset 0 0 0 4px rgba(255,255,255,.15);transition:transform .12s,filter .12s}
-.tile:hover,.tile:focus-visible{transform:translateY(-4px);filter:brightness(1.12);outline:4px solid #fff;outline-offset:3px}
-.tile:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
-.tile .emoji{font-size:clamp(2.7rem,7vw,4.6rem);filter:drop-shadow(3px 4px rgba(0,0,0,.3))}
-.tile strong{font-size:clamp(1.3rem,3vw,2rem);text-shadow:2px 3px rgba(0,0,0,.4)}
-.skolon{background:#397c39}.google{background:#315c9b}.classroom{background:#b96b27}.blooket{background:#7047a0}
-.footer{margin-top:30px;color:#d9e7c9;font-size:.95rem;text-shadow:1px 2px #172d20}
-@media(max-width:560px){body{padding:16px}.grid{gap:12px}.tile{min-height:145px}.banner{padding:16px 18px;border-width:6px}}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(180deg,rgba(8,27,45,.20),rgba(8,27,45,.72)),url('skridsko.jpg') center 43%/cover fixed;display:flex;align-items:center;justify-content:center;padding:clamp(14px,3vw,34px)}
+.page{width:min(1160px,100%);background:rgba(238,248,255,.82);border:1px solid rgba(255,255,255,.9);border-radius:28px;box-shadow:0 22px 65px #061b2b66;backdrop-filter:blur(12px);padding:clamp(18px,3vw,34px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1;margin:0;color:#153a58;text-shadow:0 2px 0 #fff;letter-spacing:-1.5px}
+.welcome{margin:10px 0 0;font-weight:700;color:#41647c}
+.timebox{text-align:right;min-width:170px}
+.clock{font-size:clamp(2rem,4vw,3.1rem);font-weight:850;letter-spacing:1px;color:#17486a}
+.date{font-weight:650;color:#46687d;text-transform:capitalize}
+.content{display:grid;grid-template-columns:1.04fr .96fr;gap:20px;margin-top:24px}
+.photo{min-height:310px;position:relative;overflow:hidden;border-radius:22px;border:1px solid #fff;box-shadow:inset 0 0 0 1px #fff;background:#b8d7e9}
+.photo img{width:100%;height:100%;min-height:310px;object-fit:cover;object-position:center 55%;display:block}
+.photo:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#071f35aa)}
+.photo-caption{position:absolute;z-index:1;bottom:18px;left:20px;color:white;font-size:1.15rem;font-weight:750;text-shadow:0 2px 5px #061b2b}
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{min-height:142px;text-decoration:none;color:#153b56;background:linear-gradient(145deg,#fff,#dceef9);border:1px solid #fff;border-radius:20px;box-shadow:0 8px 18px #2c66811a,inset 0 -4px 0 #b9d9eb;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;transition:transform .14s,box-shadow .14s}
+.tile:hover,.tile:focus-visible{transform:translateY(-3px);box-shadow:0 13px 22px #2c66812c;outline:3px solid #3a85ae;outline-offset:2px}
+.tile:active{transform:translateY(2px)}
+.tile .emoji{font-size:2.9rem;filter:drop-shadow(0 3px 2px #1233)}
+.tile strong{font-size:clamp(1rem,2vw,1.3rem);text-align:center}
+.weather{margin-top:20px;padding:20px 22px;border-radius:22px;background:linear-gradient(120deg,#d9effc,#f7fcff);border:1px solid white;box-shadow:inset 0 -3px 0 #c6e1f1}
+.weather-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.weather h2{margin:0;font-size:1.35rem;color:#194765}
+.weather-note{font-size:.84rem;color:#58778b}
+.forecast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+.day{background:#ffffffb8;border:1px solid #fff;border-radius:15px;padding:12px 8px;text-align:center;min-height:126px}
+.day-name{font-weight:750;text-transform:capitalize;color:#315b74}
+.day-icon{font-size:1.8rem;margin:5px 0}
+.temps{font-weight:800;font-size:1rem;color:#173c56}
+.rain{font-size:.78rem;color:#55768a;margin-top:5px}
+.status{color:#55768a;font-size:.95rem;margin-top:12px}
+footer{text-align:center;color:#476a80;font-size:.86rem;margin-top:18px}
+@media(max-width:760px){.content{grid-template-columns:1fr}.photo,.photo img{min-height:240px}.timebox{text-align:left}.forecast{grid-template-columns:repeat(5,minmax(95px,1fr));overflow-x:auto;padding-bottom:5px}}
+@media(max-width:460px){.apps{gap:10px}.tile{min-height:120px}.weather{padding:16px}}
 </style>
 </head>
 <body>
-<main class="scene">
-  <header>
-    <div class="banner">
-      <h1>GLENNS STARTSIDA</h1>
-      <p class="sub">VÄLKOMMEN, GLENN!</p>
-    </div>
-    <div class="clock" id="clock" aria-live="off">--:--</div>
-    <div class="date" id="date"></div>
+<main class="page">
+  <header class="top">
+    <div><h1>Glenns Startsida</h1><p class="welcome">Välkommen! Vad vill du göra idag?</p></div>
+    <div class="timebox"><div class="clock" id="clock">--:--</div><div class="date" id="date"></div></div>
   </header>
-  <nav class="grid" aria-label="Glenns webbplatser">
-    <a class="tile skolon" href="https://skolon.se"><span class="emoji" aria-hidden="true">🎒</span><strong>Skolon</strong></a>
-    <a class="tile google" href="https://www.google.se"><span class="emoji" aria-hidden="true">🔎</span><strong>Google</strong></a>
-    <a class="tile classroom" href="https://classroom.google.com"><span class="emoji" aria-hidden="true">📚</span><strong>Google Classroom</strong></a>
-    <a class="tile blooket" href="https://www.blooket.com"><span class="emoji" aria-hidden="true">🎮</span><strong>Blooket</strong></a>
-  </nav>
-  <p class="footer">Välj en portal och kör igång! ⛏️</p>
+  <section class="content">
+    <div class="photo">
+      <img src="skridsko.jpg" alt="Skridskoåkning på en frusen sjö en vinterdag">
+      <div class="photo-caption">Dags för nya äventyr på isen!</div>
+    </div>
+    <nav class="apps" aria-label="Glenns webbplatser">
+      <a class="tile" href="https://skolon.se"><span class="emoji" aria-hidden="true">🎒</span><strong>Skolon</strong></a>
+      <a class="tile" href="https://www.google.se"><span class="emoji" aria-hidden="true">🔎</span><strong>Google</strong></a>
+      <a class="tile" href="https://classroom.google.com"><span class="emoji" aria-hidden="true">📚</span><strong>Google Classroom</strong></a>
+      <a class="tile" href="https://www.blooket.com"><span class="emoji" aria-hidden="true">🎮</span><strong>Blooket</strong></a>
+    </nav>
+  </section>
+  <section class="weather" aria-label="Väderprognos">
+    <div class="weather-head"><h2>❄ Väder kommande dagar</h2><span class="weather-note">Stockholm · Uppdateras automatiskt</span></div>
+    <div id="forecast" class="forecast"><div class="status">Hämtar väderprognos…</div></div>
+    <div id="weatherStatus" class="status">Prognos från Open-Meteo</div>
+  </section>
+  <footer>Ha en fin dag, Glenn!</footer>
 </main>
 <script>
 const clock=document.getElementById('clock'),date=document.getElementById('date');
 function tick(){const now=new Date();clock.textContent=new Intl.DateTimeFormat('sv-SE',{hour:'2-digit',minute:'2-digit'}).format(now);date.textContent=new Intl.DateTimeFormat('sv-SE',{weekday:'long',day:'numeric',month:'long'}).format(now);}
 tick();setInterval(tick,1000);
+const weatherText={0:['Klart','☀️'],1:['Mestadels klart','🌤️'],2:['Växlande molnighet','⛅'],3:['Mulet','☁️'],45:['Dimma','🌫️'],48:['Frostdimma','🌫️'],51:['Lätt duggregn','🌦️'],53:['Duggregn','🌦️'],55:['Tätt duggregn','🌧️'],56:['Underkylt duggregn','🌧️'],57:['Underkylt duggregn','🌧️'],61:['Lätt regn','🌦️'],63:['Regn','🌧️'],65:['Kraftigt regn','🌧️'],66:['Underkylt regn','🌧️'],67:['Kraftigt underkylt regn','🌧️'],71:['Lätt snöfall','🌨️'],73:['Snöfall','❄️'],75:['Kraftigt snöfall','🌨️'],77:['Snökorn','❄️'],80:['Regnskurar','🌦️'],81:['Regnskurar','🌧️'],82:['Kraftiga regnskurar','🌧️'],85:['Snöbyar','🌨️'],86:['Kraftiga snöbyar','🌨️'],95:['Åska','⛈️'],96:['Åska med hagel','⛈️'],99:['Kraftig åska med hagel','⛈️']};
+async function loadWeather(){
+ const box=document.getElementById('forecast'),status=document.getElementById('weatherStatus');
+ try{
+  const q='https://api.open-meteo.com/v1/forecast?latitude=59.3293&longitude=18.0686&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum&timezone=Europe%2FStockholm&forecast_days=5';
+  const response=await fetch(q,{cache:'no-store'});if(!response.ok)throw new Error('Väderdata kunde inte hämtas');
+  const data=await response.json();const d=data.daily;if(!d||!d.time?.length)throw new Error('Ingen prognos tillgänglig');
+  box.innerHTML=d.time.map((day,i)=>{
+   const [label,icon]=weatherText[d.weather_code[i]]||['Väder','🌡️'];
+   const weekday=new Intl.DateTimeFormat('sv-SE',{weekday:'short',day:'numeric'}).format(new Date(day+'T12:00:00'));
+   const max=Math.round(d.temperature_2m_max[i]),min=Math.round(d.temperature_2m_min[i]);
+   const rain=d.precipitation_probability_max?.[i];
+   const snow=d.snowfall_sum?.[i]??0;
+   const precip=snow>=0.2?'Snö '+snow.toFixed(1)+' cm':(rain!=null?'Nederbörd '+Math.round(rain)+'%':'');
+   return '<div class="day"><div class="day-name">'+weekday+'</div><div class="day-icon" title="'+label+'">'+icon+'</div><div class="temps">'+max+'° / '+min+'°</div><div class="rain">'+precip+'</div></div>';
+  }).join('');
+  status.textContent='Prognosen uppdateras varje gång sidan öppnas.';
+ }catch(e){box.innerHTML='<div class="status">Väderprognosen är tillfälligt otillgänglig.</div>';status.textContent='Kontrollera internetanslutningen och ladda om sidan.';}
+}
+loadWeather();setInterval(loadWeather,3600000);
 </script>
 </body>
 </html>
