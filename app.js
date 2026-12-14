@@ -140,6 +140,11 @@ function renderProfile(data) {
   ]);
 
   $("pointsValue").textContent = points;
+  $("pointsRingValue").textContent = points;
+  const ring = $("pointsRingProgress");
+  const ringCircumference = 2 * Math.PI * 52;
+  ring.style.strokeDashoffset = ringCircumference * (1 - level.progressPercent / 100);
+  ring.parentElement.setAttribute("aria-valuenow",level.pointsInLevel);
   $("levelValue").textContent = level.level;
   $("levelProgress").style.width = level.progressPercent + "%";
   $("levelProgress").parentElement.setAttribute("aria-valuenow",level.pointsInLevel);
