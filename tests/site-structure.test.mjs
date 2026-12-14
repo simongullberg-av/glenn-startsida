@@ -5,95 +5,89 @@ import { readFileSync } from "node:fs";
 const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
 
-test("startsidan är en ren dashboard utan skridskobild och behåller de fyra portallänkarna",()=>{
-  assert.doesNotMatch(html,/skridsko\.jpg|class="photo"/);
+test("glass dashboard keeps the four existing portal destinations",()=>{
   assert.match(html,/href="https:\/\/skolon\.se"/);
   assert.match(html,/href="https:\/\/www\.google\.se"/);
   assert.match(html,/href="https:\/\/classroom\.google\.com"/);
   assert.match(html,/href="https:\/\/dashboard\.blooket\.com\/my-sets"/);
 });
 
-test("väderpanelen och Glenns belöningsdel finns på sidan",()=>{
-  assert.match(html,/id="forecast"/);
-  assert.match(html,/Upplands Väsby/);
-  assert.match(html,/id="rewards"/);
-  assert.match(html,/id="weekDays"/);
-  assert.match(html,/id="resetPasswordButton"/);
+test("page uses CSS-only warm background with no photo dependency",()=>{
+  assert.match(html,/--bg-image:none/);
+  assert.match(html,/radial-gradient/);
+  assert.doesNotMatch(html,/skridsko\.jpg|class="photo"/);
+  assert.doesNotMatch(html,/background:[^;]*url\(['"]?skridsko/);
 });
 
-test("Firebase-logik laddas separat och använder lokal auth-persistens",()=>{
+test("palette and glass material tokens match the requested design language",()=>{
+  for (const token of [
+    "--color-taupe:#8A7663","--color-beige:#D8C7B2","--color-cream:#F4EDE3",
+    "--color-brown:#3E332A","--color-accent:#B7E33A",
+    "--color-white:#FFFFFF","--glass-blur:blur(18px) saturate(1.2)",
+    "--radius-large:34px","--radius-small:21px"
+  ]) assert.ok(html.includes(token),"Missing design token: "+token);
+});
+
+test("golden ratio spacing and type tokens are present",()=>{
+  for (const token of [
+    "--space-1:8px","--space-2:13px","--space-3:21px",
+    "--space-4:34px","--space-5:55px","--space-6:89px",
+    "--text-body:16px","--text-subheading:26px",
+    "--text-heading:42px","--text-display:68px",
+    "--line-body:1.618","--line-heading:1.2","--golden-ratio:1.618"
+  ]) assert.ok(html.includes(token),"Missing design token: "+token);
+});
+
+test("desktop layout keeps sidebar, tabs and golden ratio dashboard columns",()=>{
+  assert.match(html,/class="sidebar"/);
+  assert.match(html,/class="top-tabs"/);
+  assert.match(html,/grid-template-columns:61\.8fr 38\.2fr/);
+  assert.match(html,/grid-template-columns:89px minmax\(0,1fr\)/);
+});
+
+test("weather card retains Open-Meteo location and request parameters",()=>{
+  assert.match(html,/❄ Väder kommande dagar/);
+  assert.match(html,/Upplands Väsby/);
+  assert.match(html,/api\.open-meteo\.com\/v1\/forecast\?latitude=59\.51839&longitude=17\.91128/);
+  assert.match(html,/forecast_days=5/);
+  assert.match(html,/id="weatherMainTemp"/);
+  assert.match(html,/id="weatherChartLine"/);
+  assert.match(html,/id="forecast"/);
+});
+
+test("rewards and login preserve every Firebase-bound element id",()=>{
+  for (const id of [
+    "gamePanel","pointsValue","pointsRingValue","pointsRingProgress","levelValue",
+    "levelProgress","levelProgressText","weekTasks","streakValue","weekActiveDays",
+    "weekBar","weekDays","badgeList","riddleText","missionText","riddleAnswer",
+    "riddleForm","riddleButton","riddleStatus","quizForm","quizQuestions",
+    "quizButton","quizStatus","missionButton","missionStatus","gameMessage",
+    "authPanel","loginForm","loginEmail","loginPassword","loginButton","resetPasswordButton",
+    "signOutButton"
+  ]) assert.ok(html.includes('id="'+id+'"'),"Missing element id: "+id);
+});
+
+test("Firebase auth, live sync and scoring transactions remain enabled",()=>{
   assert.match(html,/src="\.\/app\.js"/);
   assert.match(app,/browserLocalPersistence/);
   assert.match(app,/signInWithEmailAndPassword/);
   assert.match(app,/sendPasswordResetEmail/);
   assert.match(app,/onSnapshot/);
   assert.match(app,/runTransaction/);
+  assert.match(app,/pointsRingProgress/);
+  assert.match(app,/ringCircumference \* \(1 - level\.progressPercent \/ 100\)/);
 });
 
-test("publik kod innehåller inte Glenns e-postadress eller ett lösenord",()=>{
+test("login labels, keyboard focus, glass pills and tap targets remain accessible",()=>{
+  assert.match(html,/<label for="loginEmail">E-post<\/label>/);
+  assert.match(html,/<label for="loginPassword">Lösenord<\/label>/);
+  assert.match(html,/button:focus-visible,a:focus-visible,input:focus-visible/);
+  assert.match(html,/--tap-target:55px/);
+  assert.match(html,/border-radius:var\(--radius-pill\)/);
+});
+
+test("no private Glenn account credentials are embedded in public files",()=>{
   assert.doesNotMatch(html,/limpanproductions\+glenn@gmail\.com/i);
   assert.doesNotMatch(app,/limpanproductions\+glenn@gmail\.com/i);
   assert.doesNotMatch(app,/glennRewardsPassword/i);
-});
-
-test("startsidan använder den valda Wildhouse-paletten",()=>{
-  assert.match(html,/#2B1710/i);
-  assert.match(html,/#EADBC8/i);
-  assert.match(html,/#19D3C5/i);
-});
-
-test("CSS exposes the exact golden-ratio spacing and type tokens",()=>{
-  for (const token of [
-    "--space-1:8px","--space-2:13px","--space-3:21px",
-    "--space-4:34px","--space-5:55px","--space-6:89px",
-    "--text-body:16px","--text-subheading:26px",
-    "--text-heading:42px","--text-display:68px"
-  ]) assert.ok(html.includes(token),"Missing design token: "+token);
-});
-
-test("weather/rewards use the requested desktop proportions",()=>{
-  assert.match(html,/\.dashboard-grid\{[\s\S]*?grid-template-columns:61\.8fr 38\.2fr/);
-  assert.match(html,/\.auth-panel\{[\s\S]*?max-width:calc\(100% \/ var\(--golden-ratio\)\)/);
-  assert.match(html,/--golden-ratio:1\.618/);
-});
-
-test("hero, weather, rewards and login have semantic accessible names",()=>{
-  assert.match(html,/<header class="hero">/);
-  assert.match(html,/<h1 id="page-title">Glenns Startsida<\/h1>/);
-  assert.match(html,/<section class="weather" aria-labelledby="weather-title">/);
-  assert.match(html,/<section class="rewards-summary" id="rewards" aria-labelledby="rewards-title">/);
-  assert.match(html,/<section class="login-area" aria-label="Inloggning till Glenns belöningskonto">/);
-  assert.match(html,/<label for="loginEmail">E-post<\/label>/);
-  assert.match(html,/<label for="loginPassword">Lösenord<\/label>/);
-});
-
-test("all controls retain the 55px minimum tap target",()=>{
-  assert.match(html,/\.btn\{[\s\S]*?min-height:var\(--space-5\)/);
-  assert.match(html,/\.field input,[\s\S]*?min-height:var\(--space-5\)/);
-  assert.match(html,/--radius-control:13px/);
-});
-
-test("reward activities are outside the narrow weather/rewards summary grid",()=>{
-  const dashboardStart=html.indexOf('<div class="dashboard-grid">');
-  const dashboardEnd=html.indexOf('</div>\n\n  <section class="game-area"',dashboardStart);
-  const gameAreaStart=html.indexOf('<section class="game-area"');
-  const gamePanelStart=html.indexOf('id="gamePanel"');
-  assert.ok(dashboardStart>=0 && dashboardEnd>dashboardStart);
-  assert.ok(gameAreaStart>dashboardEnd);
-  assert.ok(gamePanelStart>gameAreaStart);
-});
-
-test("desktop activities use separate cards and responsive columns",()=>{
-  assert.match(html,/\.activity-grid\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(html,/@media\(max-width:1100px\)[\s\S]*?\.activity-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
-  assert.match(html,/@media\(max-width:760px\)[\s\S]*?\.activity-grid\{grid-template-columns:minmax\(0,1fr\)\}/);
-  assert.match(html,/#quizQuestions\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
-});
-
-test("dashboard header and activity cards use a clean non-image layout",()=>{
-  assert.match(html,/<header class="hero">[\s\S]*?<h1 id="page-title">Glenns Startsida<\/h1>/);
-  assert.match(html,/\.apps\{[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
-  assert.match(html,/\.activity-grid\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(html,/\.game-area\{[\s\S]*?width:100%/);
-  assert.doesNotMatch(html,/background:[^;]*url\(['"]?skridsko/);
 });
