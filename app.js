@@ -110,6 +110,7 @@ function renderWeeklyProgress(data,dateKey) {
   $("weekTasks").textContent = progress.tasksDone + " av " + progress.tasksTotal;
   $("weekActiveDays").textContent = progress.activeDays + " av 7 dagar";
   $("weekBar").style.width = percent + "%";
+  $("weekBar").parentElement.setAttribute("aria-valuenow",progress.tasksDone);
   $("streakValue").textContent = progress.streak;
   $("weekDays").innerHTML = progress.dayActivity.map(item => {
     const dayLabel = new Intl.DateTimeFormat("sv-SE",{weekday:"short",day:"numeric"})
@@ -141,6 +142,7 @@ function renderProfile(data) {
   $("pointsValue").textContent = points;
   $("levelValue").textContent = level.level;
   $("levelProgress").style.width = level.progressPercent + "%";
+  $("levelProgress").parentElement.setAttribute("aria-valuenow",level.pointsInLevel);
   $("levelProgressText").textContent = level.pointsInLevel + " av 50 poäng till nästa nivå";
   $("riddleText").textContent = content.riddle.q;
   $("missionText").textContent = content.mission;
