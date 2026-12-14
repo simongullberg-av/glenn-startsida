@@ -35,3 +35,9 @@ test("publik kod innehåller inte Glenns e-postadress eller ett lösenord",()=>{
   assert.doesNotMatch(app,/limpanproductions\+glenn@gmail\.com/i);
   assert.doesNotMatch(app,/glennRewardsPassword/i);
 });
+
+test("startsidan använder den valda Wildhouse-paletten",()=>{
+  assert.match(html,/#2B1710/i);
+  assert.match(html,/#EADBC8/i);
+  assert.match(html,/#19D3C5/i);
+});
