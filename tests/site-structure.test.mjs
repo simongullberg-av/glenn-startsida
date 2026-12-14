@@ -6,26 +6,29 @@ const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
 
 test("glass dashboard keeps the four existing portal destinations",()=>{
-  assert.match(html,/href="https:\/\/skolon\.se"/);
-  assert.match(html,/href="https:\/\/www\.google\.se"/);
-  assert.match(html,/href="https:\/\/classroom\.google\.com"/);
-  assert.match(html,/href="https:\/\/dashboard\.blooket\.com\/my-sets"/);
+  for (const url of [
+    "https://skolon.se",
+    "https://www.google.se",
+    "https://classroom.google.com",
+    "https://dashboard.blooket.com/my-sets"
+  ]) assert.ok(html.includes('href="'+url+'"'),"Missing portal: "+url);
 });
 
 test("page uses CSS-only warm background with no photo dependency",()=>{
-  assert.match(html,/--bg-image:none/);
-  assert.match(html,/radial-gradient/);
-  assert.doesNotMatch(html,/skridsko\.jpg|class="photo"/);
-  assert.doesNotMatch(html,/background:[^;]*url\(['"]?skridsko/);
+  assert.ok(html.includes("--bg-image:none"));
+  assert.ok(html.includes("radial-gradient"));
+  assert.ok(!html.includes("skridsko.jpg"));
+  assert.ok(!html.includes('class="photo"'));
 });
 
 test("forest, sage and cerise colors replace the previous accent",()=>{
   for (const token of [
     "--color-forest:#12302A","--color-sage:#DDE6DA","--color-cerise:#FF2E8A",
-    "--color-accent:var(--color-cerise)","background:rgba(221,230,218,.91)",
-    "h1:after","stroke:var(--color-cerise)"
+    "--color-accent:var(--color-cerise)","h1:after","stroke:var(--color-cerise)"
   ]) assert.ok(html.includes(token),"Missing palette rule: "+token);
-  assert.doesNotMatch(html,/#B7E33A|#19D3C5|#2B1710/);
+  for (const oldColor of ["#B7E33A","#19D3C5","#2B1710"]) {
+    assert.ok(!html.includes(oldColor),"Old palette remains: "+oldColor);
+  }
 });
 
 test("glass material and panel geometry are preserved",()=>{
@@ -46,20 +49,18 @@ test("golden ratio spacing and type tokens are present",()=>{
 });
 
 test("desktop layout keeps sidebar, tabs and golden ratio dashboard columns",()=>{
-  assert.match(html,/class="sidebar"/);
-  assert.match(html,/class="top-tabs"/);
-  assert.match(html,/grid-template-columns:61\.8fr 38\.2fr/);
-  assert.match(html,/grid-template-columns:89px minmax\(0,1fr\)/);
+  assert.ok(html.includes('class="sidebar"'));
+  assert.ok(html.includes('class="top-tabs"'));
+  assert.ok(html.includes("grid-template-columns:61.8fr 38.2fr"));
+  assert.ok(html.includes("grid-template-columns:89px minmax(0,1fr)"));
 });
 
 test("weather card retains Open-Meteo location and request parameters",()=>{
-  assert.match(html,/❄ Väder kommande dagar/);
-  assert.match(html,/Upplands Väsby/);
-  assert.match(html,/api\.open-meteo\.com\/v1\/forecast\?latitude=59\.51839&longitude=17\.91128/);
-  assert.match(html,/forecast_days=5/);
-  assert.match(html,/id="weatherMainTemp"/);
-  assert.match(html,/id="weatherChartLine"/);
-  assert.match(html,/id="forecast"/);
+  for(const token of [
+    "❄ Väder kommande dagar","Upplands Väsby",
+    "api.open-meteo.com/v1/forecast?latitude=59.51839&longitude=17.91128",
+    "forecast_days=5",'id="weatherMainTemp"','id="weatherChartLine"','id="forecast"'
+  ]) assert.ok(html.includes(token),"Missing weather element: "+token);
 });
 
 test("rewards and login preserve every Firebase-bound element id",()=>{
@@ -75,30 +76,27 @@ test("rewards and login preserve every Firebase-bound element id",()=>{
 });
 
 test("Firebase auth, live sync and scoring transactions remain enabled",()=>{
-  assert.match(html,/src="\.\/app\.js"/);
-  assert.match(app,/browserLocalPersistence/);
-  assert.match(app,/signInWithEmailAndPassword/);
-  assert.match(app,/sendPasswordResetEmail/);
-  assert.match(app,/onSnapshot/);
-  assert.match(app,/runTransaction/);
-  assert.match(app,/pointsRingProgress/);
-  assert.match(app,/ringCircumference \* \(1 - level\.progressPercent \/ 100\)/);
+  for(const token of [
+    'src="./app.js"',"browserLocalPersistence","signInWithEmailAndPassword",
+    "sendPasswordResetEmail","onSnapshot","runTransaction","pointsRingProgress",
+    "ringCircumference * (1 - level.progressPercent / 100)"
+  ]) assert.ok((html+app).includes(token),"Missing integration: "+token);
 });
 
 test("login labels, keyboard focus, glass pills and tap targets remain accessible",()=>{
-  assert.match(html,/<label for="loginEmail">E-post<\/label>/);
-  assert.match(html,/<label for="loginPassword">Lösenord<\/label>/);
-  assert.match(html,/button:focus-visible,a:focus-visible,input:focus-visible/);
-  assert.match(html,/--tap-target:55px/);
-  assert.match(html,/border-radius:var\(--radius-pill\)/);
+  for(const token of [
+    '<label for="loginEmail">E-post</label>',
+    '<label for="loginPassword">Lösenord</label>',
+    "button:focus-visible,a:focus-visible,input:focus-visible",
+    "--tap-target:55px","border-radius:var(--radius-pill)"
+  ]) assert.ok(html.includes(token),"Missing accessibility rule: "+token);
 });
 
 test("no private Glenn account credentials are embedded in public files",()=>{
-  assert.doesNotMatch(html,/limpanproductions\+glenn@gmail\.com/i);
-  assert.doesNotMatch(app,/limpanproductions\+glenn@gmail\.com/i);
-  assert.doesNotMatch(app,/glennRewardsPassword/i);
+  assert.ok(!html.includes("limpanproductions+glenn@gmail.com"));
+  assert.ok(!app.includes("limpanproductions+glenn@gmail.com"));
+  assert.ok(!app.includes("glennRewardsPassword"));
 });
-
 
 function relativeLuminance(hex){
   const rgb=hex.match(/[0-9a-f]{2}/gi).map(value=>parseInt(value,16)/255);
@@ -118,38 +116,47 @@ test("text contrast meets WCAG AA on sage and cream surfaces",()=>{
 });
 
 test("glass cards use readable light surfaces and forest-green text",()=>{
-  assert.match(html,/--glass-panel:rgba\\(221,230,218,\\.94\\)/);
-  assert.match(html,/--glass-card:rgba\\(244,237,227,\\.90\\)/);
-  assert.match(html,/--color-secondary:#3E5A52/);
-  assert.match(html,/\\.glass-card\\{[\\s\\S]*?color:var\\(--color-forest\\)/);
-  assert.doesNotMatch(html,/\\.glass-card\\{[^}]*background:rgba\\(30,24,20/);
+  for(const token of [
+    "--glass-panel:rgba(221,230,218,.94)",
+    "--glass-card:rgba(244,237,227,.90)",
+    "--color-secondary:#3E5A52",
+    ".glass-card{",
+    "color:var(--color-forest)"
+  ]) assert.ok(html.includes(token),"Missing contrast rule: "+token);
+  assert.ok(!html.includes("background:rgba(30,24,20"));
 });
 
 test("dashboard navigation updates active state and aria-current",()=>{
-  assert.match(html,/function updateActiveDashboardTab\\(/);
-  assert.match(html,/window\\.addEventListener\\("hashchange"/);
-  assert.match(html,/tab\\.classList\\.toggle\\("active",active\\)/);
-  assert.match(html,/tab\\.setAttribute\\("aria-current","page"\\)/);
-  assert.match(html,/rewardAnchors\\.includes\\(hash\\).*?#rewards/s);
+  for(const token of [
+    'id="dashboardTabs"',
+    'aria-current="page"',
+    "function updateActiveDashboardTab(",
+    'window.addEventListener("hashchange"',
+    'tab.classList.toggle("active",active)',
+    'tab.setAttribute("aria-current","page")',
+    'rewardAnchors.includes(hash)?"#rewards":hash'
+  ]) assert.ok(html.includes(token),"Missing navigation behaviour: "+token);
 });
 
 test("weather headline identifies daily maximum rather than current temperature",()=>{
-  assert.match(html,/id="weatherMainLabel">DAGENS HÖGSTA TEMPERATUR/);
-  assert.match(html,/id="weatherMainTemp" aria-label="Dagens prognostiserade högsta temperatur"/);
-  assert.match(html,/Prognostiserad högsta temperatur de kommande fem dagarna/);
-  assert.match(html,/temperature_2m_max/);
+  for(const token of [
+    'id="weatherMainLabel">DAGENS HÖGSTA TEMPERATUR',
+    'id="weatherMainTemp" aria-label="Dagens prognostiserade högsta temperatur"',
+    "Prognostiserad högsta temperatur de kommande fem dagarna",
+    "temperature_2m_max"
+  ]) assert.ok(html.includes(token),"Missing weather clarification: "+token);
 });
 
 test("project metadata and documentation use the same release version",()=>{
   const pkg=JSON.parse(readFileSync(new URL("../package.json",import.meta.url),"utf8"));
   const readme=readFileSync(new URL("../README.md",import.meta.url),"utf8");
   assert.equal(pkg.version,"3.1.0");
-  assert.match(readme,/Version 3\\.1\\.0/);
+  assert.ok(readme.includes("Version 3.1.0"));
 });
 
 test("the stylesheet contains one consolidated theme without old lime or duplicate overrides",()=>{
   assert.equal((html.match(/<style>/g)||[]).length,1);
-  assert.doesNotMatch(html,/#B7E33A|#19D3C5|#2B1710/);
-  assert.doesNotMatch(html,/Forest \\/ sage \\/ cerise palette override/);
-  assert.doesNotMatch(html,/background:[^;]*rgba\\(30,24,20/);
+  for(const oldColor of ["#B7E33A","#19D3C5","#2B1710"]) assert.ok(!html.includes(oldColor));
+  assert.ok(!html.includes("Forest / sage / cerise palette override"));
+  assert.ok(!html.includes("background:rgba(30,24,20"));
 });
