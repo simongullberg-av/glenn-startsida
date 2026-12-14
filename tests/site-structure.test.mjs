@@ -62,7 +62,7 @@ test("hero, weather, rewards and login have semantic accessible names",()=>{
   assert.match(html,/<section class="hero" aria-labelledby="page-title">/);
   assert.match(html,/<h1 id="page-title">Glenns Startsida<\/h1>/);
   assert.match(html,/<section class="weather" aria-labelledby="weather-title">/);
-  assert.match(html,/<section class="rewards" id="rewards" aria-labelledby="rewards-title">/);
+  assert.match(html,/<section class="rewards rewards-summary" id="rewards" aria-labelledby="rewards-title">/);
   assert.match(html,/<section class="login-area" aria-label="Inloggning till Glenns belöningskonto">/);
   assert.match(html,/<label for="loginEmail">E-post<\/label>/);
   assert.match(html,/<label for="loginPassword">Lösenord<\/label>/);
