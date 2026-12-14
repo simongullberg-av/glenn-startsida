@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
 
-test("startsidan behåller vinterbilden och de fyra portallänkarna",()=>{
-  assert.match(html,/src="skridsko\.jpg"/);
+test("startsidan är en ren dashboard utan skridskobild och behåller de fyra portallänkarna",()=>{
+  assert.doesNotMatch(html,/skridsko\.jpg|class="photo"/);
   assert.match(html,/href="https:\/\/skolon\.se"/);
   assert.match(html,/href="https:\/\/www\.google\.se"/);
   assert.match(html,/href="https:\/\/classroom\.google\.com"/);
@@ -48,11 +48,10 @@ test("CSS exposes the exact golden-ratio spacing and type tokens",()=>{
     "--space-4:34px","--space-5:55px","--space-6:89px",
     "--text-body:16px","--text-subheading:26px",
     "--text-heading:42px","--text-display:68px"
-  ]) assert.ok(html.includes(token),`Missing design token: ${token}`);
+  ]) assert.ok(html.includes(token),"Missing design token: "+token);
 });
 
-test("hero and weather/rewards use the requested desktop proportions",()=>{
-  assert.match(html,/\.hero\{[\s\S]*?grid-template-columns:61\.8fr 38\.2fr/);
+test("weather/rewards use the requested desktop proportions",()=>{
   assert.match(html,/\.dashboard-grid\{[\s\S]*?grid-template-columns:61\.8fr 38\.2fr/);
   assert.match(html,/\.auth-panel\{[\s\S]*?max-width:calc\(100% \/ var\(--golden-ratio\)\)/);
   assert.match(html,/--golden-ratio:1\.618/);
@@ -76,13 +75,12 @@ test("all controls retain the 55px minimum tap target",()=>{
 
 test("reward activities are outside the narrow weather/rewards summary grid",()=>{
   const dashboardStart=html.indexOf('<div class="dashboard-grid">');
-  const dashboardEnd=html.indexOf('</div>\n\n  <section class="rewards game-area"',dashboardStart);
+  const dashboardEnd=html.indexOf('</div>\n\n  <section class="game-area"',dashboardStart);
   const gameAreaStart=html.indexOf('<section class="game-area"');
   const gamePanelStart=html.indexOf('id="gamePanel"');
   assert.ok(dashboardStart>=0 && dashboardEnd>dashboardStart);
   assert.ok(gameAreaStart>dashboardEnd);
   assert.ok(gamePanelStart>gameAreaStart);
-  assert.ok(gamePanelStart>html.indexOf('</div>',dashboardStart));
 });
 
 test("desktop activities use separate cards and responsive columns",()=>{
@@ -93,9 +91,9 @@ test("desktop activities use separate cards and responsive columns",()=>{
 });
 
 test("dashboard header and activity cards use a clean non-image layout",()=>{
-  assert.match(html,/<header class="hero">[\\s\\S]*?<h1 id="page-title">Glenns Startsida<\\/h1>/);
-  assert.match(html,/\.apps\{[\\s\\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
-  assert.match(html,/\.activity-grid\{[\\s\\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(html,/\.game-area\{[\\s\\S]*?width:100%/);
+  assert.match(html,/<header class="hero">[\s\S]*?<h1 id="page-title">Glenns Startsida<\/h1>/);
+  assert.match(html,/\.apps\{[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(html,/\.activity-grid\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(html,/\.game-area\{[\s\S]*?width:100%/);
   assert.doesNotMatch(html,/background:[^;]*url\(['"]?skridsko/);
 });
