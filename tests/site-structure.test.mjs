@@ -73,3 +73,21 @@ test("all controls retain the 55px minimum tap target",()=>{
   assert.match(html,/\.field input,[\s\S]*?min-height:var\(--space-5\)/);
   assert.match(html,/--radius-control:13px/);
 });
+
+test("reward activities are outside the narrow weather/rewards summary grid",()=>{
+  const dashboardStart=html.indexOf('<div class="dashboard-grid">');
+  const dashboardEnd=html.indexOf('</div>\n\n  <section class="rewards game-area"',dashboardStart);
+  const gameAreaStart=html.indexOf('<section class="rewards game-area"');
+  const gamePanelStart=html.indexOf('id="gamePanel"');
+  assert.ok(dashboardStart>=0 && dashboardEnd>dashboardStart);
+  assert.ok(gameAreaStart>dashboardEnd);
+  assert.ok(gamePanelStart>gameAreaStart);
+  assert.ok(gamePanelStart>html.indexOf('</div>',dashboardStart));
+});
+
+test("desktop activities use separate cards and responsive columns",()=>{
+  assert.match(html,/\.activity-grid\{[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(html,/@media\(max-width:1100px\)[\s\S]*?\.activity-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
+  assert.match(html,/@media\(max-width:760px\)[\s\S]*?\.activity-grid\{grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.match(html,/#quizQuestions\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
+});
