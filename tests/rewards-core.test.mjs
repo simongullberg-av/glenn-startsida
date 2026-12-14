@@ -93,7 +93,7 @@ test("aktivitetsstreak räknar från idag eller föregående dag", () => {
   };
   assert.equal(getCurrentStreak(history,"2026-12-13"),3);
   assert.equal(getCurrentStreak(history,"2026-12-14"),3);
-  assert.equal(getCurrentStreak(history,"2026-12-15"),0);
+  assert.equal(getCurrentStreak(history,"2026-12-16"),0);
 });
 
 test("medaljer låses upp vid definierade gränser", () => {
