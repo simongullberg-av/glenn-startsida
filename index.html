@@ -102,6 +102,100 @@ footer{text-align:center;color:#476a80;font-size:.86rem;margin-top:18px}
 .activity form{margin:0}
 @media(max-width:850px){.week-days{gap:4px}.week-day{padding:7px 1px}.week-day-name,.week-day-count{font-size:.68rem}}
 
+
+/* SIMON DEVELOPMENT SUITE · Wildhouse palette 02 */
+:root{
+  --cocoa:#2B1710;
+  --sand:#EADBC8;
+  --turquoise:#19D3C5;
+  --ink:var(--cocoa);
+  --blue:var(--turquoise);
+  --ice:var(--sand);
+  --frost:rgba(255,255,255,.82);
+  --accent:#087F78;
+}
+body{
+  color:var(--cocoa);
+  background:
+    linear-gradient(180deg,rgba(43,23,16,.22),rgba(43,23,16,.72)),
+    url('skridsko.jpg') center 43%/cover fixed;
+}
+.page{
+  background:rgba(234,219,200,.91);
+  border-color:rgba(255,248,238,.88);
+  box-shadow:0 22px 65px rgba(43,23,16,.32);
+}
+h1{color:var(--cocoa);text-shadow:0 2px 0 rgba(255,255,255,.56)}
+.welcome,.date,.weather-note,.status,footer{color:#63483B}
+.clock,.weather h2,.rewards h2,.auth-panel h3,.playername,
+.activity h3,.week-head h3{color:var(--cocoa)}
+.photo{border-color:rgba(255,248,238,.9);background:var(--sand);box-shadow:inset 0 0 0 1px rgba(255,248,238,.7)}
+.photo:after{background:linear-gradient(transparent,rgba(43,23,16,.78))}
+.photo-caption{text-shadow:0 2px 7px rgba(43,23,16,.8)}
+.tile{
+  color:var(--cocoa);
+  background:linear-gradient(145deg,#F7EEE4,var(--sand));
+  border-color:#FFF8F0;
+  box-shadow:0 8px 18px rgba(43,23,16,.12),inset 0 -4px 0 rgba(25,211,197,.55);
+}
+.tile:hover,.tile:focus-visible{
+  box-shadow:0 13px 22px rgba(43,23,16,.2);
+  outline:3px solid var(--turquoise);
+}
+.weather{
+  background:linear-gradient(120deg,#EADBC8,#F6EDE3);
+  border-color:#FFF8F0;
+  box-shadow:inset 0 -3px 0 rgba(25,211,197,.44);
+}
+.day{background:rgba(255,250,245,.83);border-color:#FFF8F0}
+.day-name{color:#63483B}
+.temps{color:var(--cocoa)}
+.rain{color:#70564A}
+.rewards{
+  background:linear-gradient(135deg,#EADBC8,#F5E9DC);
+  border-color:#FFF8F0;
+  box-shadow:0 10px 24px rgba(43,23,16,.12);
+}
+.rewards-intro,.activity p,.quiz-option,.auth-message,.game-message,
+.activity-status{color:#63483B}
+.auth-panel,.level-panel,.week-panel,.activity{
+  background:rgba(255,250,245,.82);
+  border-color:#FFF8F0;
+  box-shadow:0 6px 15px rgba(43,23,16,.08);
+}
+.field label,.level-meta,.quiz-question legend,.week-day.is-active{color:#63483B}
+.field input,.activity input[type=text]{
+  background:#FFFCF8;
+  color:var(--cocoa);
+  border-color:#CBB6A2;
+}
+.field input:focus,.activity input[type=text]:focus{
+  outline:3px solid rgba(25,211,197,.45);
+  border-color:#087F78;
+}
+.btn{
+  background:var(--turquoise);
+  color:var(--cocoa);
+  box-shadow:0 4px 0 #087F78;
+}
+.btn:hover:not(:disabled){filter:brightness(.96);transform:translateY(-1px)}
+.btn.secondary{background:#63483B;color:#FFF8F0;box-shadow:0 4px 0 #2B1710}
+.text-button{color:#087F78}
+.stat-pill,.badge-chip,.week-pill{
+  color:var(--cocoa);
+  background:#FFF8F0;
+  border-color:#D7C2AE;
+}
+.badge-chip:not(.locked){background:rgba(25,211,197,.22);border-color:rgba(8,127,120,.35)}
+.badge-chip.locked{background:rgba(234,219,200,.55)}
+.level-track,.week-track{background:#D5C2B0}
+.level-fill,.week-fill{background:linear-gradient(90deg,#087F78,#19D3C5)}
+.week-day{background:#F2E5D8;color:#8A7467}
+.week-day.is-active{background:rgba(25,211,197,.24);color:var(--cocoa)}
+.week-pill{background:#FFF8F0}
+.week-footnote{color:#70564A}
+.quiz-question{border-top-color:#D7C2AE}
+
 </style>
 </head>
 <body>
