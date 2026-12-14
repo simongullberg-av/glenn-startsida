@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#8A7663">
+<meta name="theme-color" content="#DDE6DA">
 <title>Glenns Startsida</title>
 <style>
 :root{
@@ -13,21 +13,24 @@
   --color-cream:#F4EDE3;
   --color-brown:#3E332A;
   --color-white:#FFFFFF;
-  --color-secondary:rgba(255,255,255,.72);
-  --color-accent:#B7E33A;
-  --color-accent-ink:#263018;
-  --color-glass-border:rgba(255,255,255,.22);
-  --color-glass-highlight:rgba(255,255,255,.14);
-  --color-glass-dark:rgba(60,45,35,.35);
+  --color-secondary:rgba(18,48,42,.72);
+  --color-forest:#12302A;
+  --color-sage:#DDE6DA;
+  --color-cerise:#FF2E8A;
+  --color-accent:var(--color-cerise);
+  --color-accent-ink:var(--color-forest);
+  --color-glass-border:rgba(255,255,255,.58);
+  --color-glass-highlight:rgba(255,255,255,.48);
+  --color-glass-dark:rgba(62,51,42,.12);
   --color-shadow:rgba(0,0,0,.18);
 
   /* Optional photo layer, empty by default */
   --bg-image:none;
 
   /* Glass materials */
-  --glass-panel:linear-gradient(145deg,rgba(255,255,255,.14),rgba(60,45,35,.35));
-  --glass-card:linear-gradient(145deg,rgba(255,255,255,.14),rgba(60,45,35,.35));
-  --glass-soft:rgba(255,255,255,.10);
+  --glass-panel:linear-gradient(145deg,rgba(244,237,227,.88),rgba(221,230,218,.76));
+  --glass-card:linear-gradient(145deg,rgba(244,237,227,.82),rgba(221,230,218,.70));
+  --glass-soft:rgba(18,48,42,.06);
   --glass-blur:blur(18px) saturate(1.2);
   --glass-border:1px solid var(--color-glass-border);
   --shadow-panel:0 21px 55px rgba(0,0,0,.18);
@@ -625,6 +628,143 @@ footer{padding-top:var(--space-2);color:var(--color-secondary);font-size:13px;te
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important}
 }
+
+/* Forest / sage / cerise palette override */
+body{
+  background-image:
+    var(--bg-image),
+    radial-gradient(ellipse at 12% 18%,rgba(244,237,227,.42),transparent 34%),
+    radial-gradient(ellipse at 86% 24%,rgba(221,230,218,.24),transparent 31%),
+    radial-gradient(ellipse at 58% 92%,rgba(62,51,42,.72),transparent 46%),
+    linear-gradient(135deg,#8A7663 0%,#D8C7B2 48%,#3E332A 100%);
+}
+body:after{background:rgba(221,230,218,.22)}
+.sidebar{
+  background:rgba(221,230,218,.91);
+  border:1px solid rgba(255,255,255,.72);
+}
+.brand-mark{background:var(--color-forest);color:#FFFFFF}
+.sidebar-link{color:var(--color-forest)}
+.sidebar-link:hover,.sidebar-link:focus-visible{
+  color:var(--color-forest);
+  background:rgba(255,255,255,.55);
+  border-color:rgba(18,48,42,.12);
+}
+.sidebar-foot{color:var(--color-forest);background:rgba(255,255,255,.42);border-color:rgba(18,48,42,.12)}
+h1,.clock,.card-title,.activity h3,.week-head h3,.playername,
+.points-ring-value,.points-summary strong,.weather-temp,.temps,
+.login-card h3,.quiz-question legend,.field label,.weather-condition,
+.weather-range,.stat-pill,.week-day.is-active{
+  color:var(--color-forest);
+}
+h1:after{
+  content:"";
+  display:block;
+  width:89px;
+  height:3px;
+  margin-top:var(--space-2);
+  border-radius:var(--radius-pill);
+  background:var(--color-cerise);
+}
+.welcome,.date,.card-kicker,.card-subtitle,.weather-location,
+.weather-note,.rewards-intro,.points-ring-label,.points-summary span,
+.level-meta,.week-footnote,.weather-foot,.status,.rain,
+.activity p,.activity-status,.auth-message,.game-message,
+.field label,.quiz-option,.week-pill,.week-day,.footer{
+  color:var(--color-secondary);
+}
+.top-tabs{background:rgba(18,48,42,.10);border-color:rgba(255,255,255,.55)}
+.top-tab{color:var(--color-forest)}
+.top-tab:hover,.top-tab:focus-visible{color:var(--color-forest);background:rgba(255,255,255,.48)}
+.top-tab.active{
+  background:rgba(255,255,255,.78);
+  color:var(--color-forest);
+  box-shadow:inset 0 -3px 0 var(--color-cerise);
+}
+.glass-card{color:var(--color-forest)}
+.weather-chart .chart-grid{stroke:rgba(18,48,42,.14)}
+.weather-chart .chart-line{stroke:var(--color-cerise)}
+.weather-chart .chart-dot{fill:var(--color-cerise);stroke:#FFFFFF}
+.weather-chart .chart-area{fill:url(#weatherFill)}
+.day{
+  border-color:rgba(18,48,42,.10);
+  background:rgba(255,255,255,.35);
+}
+.day-name,.rain,.status{color:var(--color-secondary)}
+.day-icon{filter:none}
+.points-ring-track{stroke:rgba(18,48,42,.16)}
+.points-ring-progress{stroke:var(--color-cerise)}
+.level-track,.week-track{background:rgba(18,48,42,.14)}
+.level-fill,.week-fill{background:var(--color-cerise)}
+.points-hero,.activity{
+  background:rgba(18,48,42,.09);
+  border-color:rgba(255,255,255,.52);
+}
+.stat-pill,.week-pill{
+  color:var(--color-forest);
+  background:rgba(255,255,255,.40);
+  border-color:rgba(18,48,42,.12);
+}
+.mission-action{
+  color:var(--color-forest);
+  background:rgba(255,255,255,.32);
+  border-color:rgba(18,48,42,.12);
+}
+.mission-action:hover,.mission-action:focus-visible{
+  background:rgba(255,255,255,.62);
+  border-color:var(--color-cerise);
+}
+.mission-action .mission-icon{background:rgba(18,48,42,.07)}
+.mission-action.primary{
+  background:var(--color-cerise);
+  color:var(--color-forest);
+  border-color:var(--color-cerise);
+}
+.mission-action.primary .mission-icon{background:rgba(18,48,42,.10)}
+.week-panel{border-top-color:rgba(18,48,42,.16)}
+.week-day{background:rgba(255,255,255,.32);color:var(--color-secondary)}
+.week-day.is-active{background:var(--color-cerise);color:var(--color-forest)}
+.badge-chip{
+  background:rgba(255,255,255,.34);
+  color:var(--color-forest);
+  border-color:rgba(18,48,42,.12);
+}
+.badge-chip:not(.locked){
+  background:var(--color-cerise);
+  color:var(--color-forest);
+  border-color:var(--color-cerise);
+}
+.quiz-question{border-top-color:rgba(18,48,42,.16)}
+.quiz-question legend{color:var(--color-forest)}
+.quiz-option{color:var(--color-secondary)}
+.quiz-option:hover{background:rgba(221,230,218,.60)}
+.quiz-option input{accent-color:var(--color-cerise)}
+.field label{color:var(--color-forest)}
+.field input,.activity input[type="text"]{
+  color:var(--color-forest);
+  background:rgba(255,255,255,.46);
+  border-color:rgba(18,48,42,.18);
+}
+.field input::placeholder,.activity input[type="text"]::placeholder{color:rgba(18,48,42,.56)}
+.btn{
+  background:var(--color-cerise);
+  border-color:var(--color-cerise);
+  color:var(--color-forest);
+}
+.btn:hover:not(:disabled){filter:brightness(1.04)}
+.btn.secondary{
+  background:rgba(221,230,218,.72);
+  border-color:rgba(18,48,42,.18);
+  color:var(--color-forest);
+}
+.login-lock{
+  background:rgba(221,230,218,.68);
+  border-color:rgba(18,48,42,.14);
+  color:var(--color-forest);
+}
+.text-button{color:var(--color-forest);text-decoration-color:var(--color-cerise);text-decoration-thickness:2px}
+footer{color:var(--color-white)}
+
 </style>
 </head>
 <body>
