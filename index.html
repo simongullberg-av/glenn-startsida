@@ -555,6 +555,58 @@ footer{
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important}
 }
+
+/* Desktop layout correction: keep summary narrow, activities full width */
+.dashboard-grid{
+  display:grid;
+  grid-template-columns:61.8fr 38.2fr;
+  align-items:start;
+  gap:var(--space-3);
+}
+.rewards-summary{min-width:0;align-self:stretch}
+.game-area{width:100%;min-width:0}
+.game-area .game-panel{margin:0;min-width:0}
+.activity-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:start;
+  gap:var(--space-3);
+}
+.game-area .activity{
+  min-width:0;
+  margin:0;
+  overflow-wrap:anywhere;
+}
+#quizQuestions{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--space-1);
+  min-width:0;
+}
+.quiz-question{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  min-width:0;
+  margin:0;
+}
+.quiz-option{
+  display:flex;
+  width:100%;
+  min-width:0;
+  min-height:var(--space-5);
+  align-items:center;
+  gap:var(--space-2);
+}
+.quiz-option span{min-width:0;overflow-wrap:anywhere}
+.game-area .week-panel,.game-area .level-panel{min-width:0}
+@media(max-width:1100px){
+  .dashboard-grid{grid-template-columns:minmax(0,1fr)}
+  .activity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .activity-grid{grid-template-columns:minmax(0,1fr)}
+}
+
 </style>
 </head>
 <body>
@@ -591,14 +643,17 @@ footer{
       <div id="forecast" class="forecast"><div class="status">Hämtar väderprognos…</div></div>
       <div id="weatherStatus" class="status">Prognos från Open-Meteo</div>
     </section>
-
-    <section class="rewards" id="rewards" aria-labelledby="rewards-title">
+    <section class="rewards rewards-summary" id="rewards" aria-labelledby="rewards-title">
       <div class="rewards-head">
         <div>
           <h2 id="rewards-title">⭐ Dagens uppdrag &amp; belöningar</h2>
           <p class="rewards-intro">Lös kluringar, samla poäng och lås upp medaljer. Dina framsteg följer med mellan datorerna.</p>
         </div>
       </div>
+    </section>
+  </div>
+
+  <section class="rewards game-area" aria-label="Glenns uppgifter och belöningar">
       <div class="game-panel" id="gamePanel" hidden>
         <div class="playerbar">
           <div class="playername">🏅 Glenns belöningar</div>
@@ -658,8 +713,7 @@ footer{
         </div>
         <div class="game-message" id="gameMessage" role="status"></div>
       </div>
-    </section>
-  </div>
+  </section>
 
   <section class="login-area" aria-label="Inloggning till Glenns belöningskonto">
     <div class="auth-panel" id="authPanel">
