@@ -77,6 +77,31 @@ footer{text-align:center;color:#476a80;font-size:.86rem;margin-top:18px}
 @media(max-width:850px){.activity-grid{grid-template-columns:1fr}.auth-form{grid-template-columns:1fr 1fr}.auth-form .btn{grid-column:1/-1}.quiz-question{padding-top:12px}}
 @media(max-width:460px){.auth-form{grid-template-columns:1fr}.auth-form .btn{grid-column:auto}.playerstats{gap:6px}.stat-pill{font-size:.9rem}}
 
+
+/* Version 2: learning progress */
+.auth-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
+.text-button{border:0;background:transparent;color:#286b91;text-decoration:underline;font:650 .9rem system-ui;cursor:pointer;padding:7px 2px}
+.text-button:disabled{opacity:.55;cursor:wait}
+.level-panel{margin-top:14px;background:#ffffffc9;border:1px solid #fff;border-radius:16px;padding:14px 16px}
+.level-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#315b74;font-size:.92rem;font-weight:750}
+.level-track,.week-track{height:11px;background:#c4dfed;border-radius:999px;overflow:hidden;margin-top:10px}
+.level-fill,.week-fill{height:100%;width:0;background:linear-gradient(90deg,#2c789f,#65b7d8);border-radius:999px;transition:width .25s ease}
+.week-panel{margin-top:14px;background:#ffffffb8;border:1px solid #fff;border-radius:18px;padding:15px 16px}
+.week-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.week-head h3{margin:0;color:#194765;font-size:1.04rem}
+.week-meta{display:flex;gap:8px;flex-wrap:wrap}
+.week-pill{background:#e8f5fc;border:1px solid #cfe5f1;color:#315b74;border-radius:999px;padding:6px 10px;font-size:.83rem;font-weight:750}
+.week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:13px}
+.week-day{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 3px;border-radius:12px;background:#edf6fb;color:#658095;min-width:0}
+.week-day.is-active{background:#d8eef9;color:#1f6488}
+.week-day-name{font-size:.72rem;font-weight:750;text-transform:capitalize;white-space:nowrap}
+.week-day-mark{font-size:1.12rem;font-weight:850;line-height:1.15}
+.week-day-count{font-size:.71rem;font-weight:700}
+.week-footnote{font-size:.82rem;color:#678398;margin:9px 0 0}
+.activity{min-width:0}
+.activity form{margin:0}
+@media(max-width:850px){.week-days{gap:4px}.week-day{padding:7px 1px}.week-day-name,.week-day-count{font-size:.68rem}}
+
 </style>
 </head>
 <body>
@@ -118,6 +143,11 @@ footer{text-align:center;color:#476a80;font-size:.86rem;margin-top:18px}
         <div class="field"><label for="loginPassword">Lösenord</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
         <button class="btn" id="loginButton" type="submit">Logga in</button>
       </form>
+      <div class="auth-actions">
+        <button class="text-button" id="resetPasswordButton" type="button">Glömt lösenordet?</button>
+      </div>
+      <form hidden aria-hidden="true">
+      </form>
       <div class="auth-message" id="authMessage" role="status"></div>
     </div>
     <div class="game-panel" id="gamePanel" hidden>
@@ -129,6 +159,27 @@ footer{text-align:center;color:#476a80;font-size:.86rem;margin-top:18px}
           <button class="btn secondary signout" id="signOutButton" type="button">Logga ut</button>
         </div>
       </div>
+      <div class="level-panel">
+        <div class="level-meta"><strong>Din nästa nivå</strong><span id="levelProgressText">0 av 50 poäng till nästa nivå</span></div>
+        <div class="level-track" role="progressbar" aria-label="Framsteg till nästa nivå" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0">
+          <div class="level-fill" id="levelProgress"></div>
+        </div>
+      </div>
+      <section class="week-panel" aria-label="Veckans framsteg">
+        <div class="week-head">
+          <h3>📅 Senaste sju dagarna</h3>
+          <div class="week-meta">
+            <span class="week-pill"><span id="weekTasks">0 av 21</span> uppdrag</span>
+            <span class="week-pill">🔥 <span id="streakValue">0</span> dagar i rad</span>
+            <span class="week-pill"><span id="weekActiveDays">0 av 7 dagar</span></span>
+          </div>
+        </div>
+        <div class="week-track" role="progressbar" aria-label="Aktiviteter senaste sju dagarna" aria-valuemin="0" aria-valuemax="21" aria-valuenow="0">
+          <div class="week-fill" id="weekBar"></div>
+        </div>
+        <div class="week-days" id="weekDays"></div>
+        <p class="week-footnote">En dag räknas som aktiv när du klarar minst en av dagens tre aktiviteter.</p>
+      </section>
       <div class="badges" id="badgeList" aria-label="Medaljer"></div>
       <div class="activity-grid">
         <article class="activity">
@@ -188,316 +239,8 @@ async function loadWeather(){
 loadWeather();setInterval(loadWeather,3600000);
 </script>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {
-  getAuth, setPersistence, browserLocalPersistence,
-  signInWithEmailAndPassword, signOut, onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {
-  getFirestore, doc, getDoc, setDoc, onSnapshot,
-  runTransaction, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+<script type="module" src="./app.js"></script>
 
-const firebaseConfig = {
-  apiKey: "AIzaSyB32h92LsaoAmAXmdEy2sZ5vZKgJBa5ulA",
-  authDomain: "glenns-beloningar.firebaseapp.com",
-  projectId: "glenns-beloningar",
-  storageBucket: "glenns-beloningar.firebasestorage.app",
-  messagingSenderId: "864445294512",
-  appId: "1:864445294512:web:5d8e91bfe835ef5ace1875",
-  measurementId: "G-L6JMMBTNCV"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-const $ = (id) => document.getElementById(id);
-const authPanel = $("authPanel");
-const gamePanel = $("gamePanel");
-const authMessage = $("authMessage");
-const gameMessage = $("gameMessage");
-const loginForm = $("loginForm");
-const loginButton = $("loginButton");
-const savedEmail = localStorage.getItem("glennRewardsEmail");
-if (savedEmail) $("loginEmail").value = savedEmail;
-let activeUser = null;
-let playerRef = null;
-let stopProfileListener = null;
-let currentProfile = null;
-
-const riddles = [
-  {q:"Jag har fyra ben men kan inte gå. Vad är jag?",a:["stol"]},
-  {q:"Vad blir 7 + 5 × 2?",a:["17"]},
-  {q:"Jag har städer men inga hus, skogar men inga träd och vatten men inga fiskar. Vad är jag?",a:["karta","en karta"]},
-  {q:"Vad kan resa runt hela världen utan att lämna sitt hörn?",a:["frimarke","ett frimarke"]},
-  {q:"Hur många månader har minst 28 dagar?",a:["12","tolv"]},
-  {q:"Jag har tangenter men inga lås och kan spela musik. Vad är jag?",a:["piano","ett piano"]},
-  {q:"Vad blir större ju mer du tar bort från det?",a:["hal","ett hal"]}
-];
-
-const missions = [
-  "Bygg något av tio valfria byggbitar eller klossar. Ge bygget ett namn.",
-  "Rita ett vinterlandskap med minst fem olika detaljer.",
-  "Läs i tio minuter och berätta tre saker du kommer ihåg.",
-  "Lär dig tre nya fakta om rymden och berätta dem för någon hemma.",
-  "Lös fem huvudräkningsuppgifter utan miniräknare.",
-  "Skriv fem meningar om en egen påhittad superhjälte.",
-  "Lär dig fem engelska ord och använd dem i egna meningar."
-];
-
-const quizzes = [
- [
-  {q:"Vad är 9 × 6?",o:["42","54","56"],a:1},
-  {q:"Vilken planet ligger närmast solen?",o:["Venus","Mars","Merkurius"],a:2},
-  {q:"Vad heter Norges huvudstad?",o:["Oslo","Bergen","Trondheim"],a:0},
-  {q:"Vilket av dessa djur är ett däggdjur?",o:["Delfin","Haj","Öring"],a:0},
-  {q:"Hur många sidor har en sexhörning?",o:["5","6","8"],a:1}
- ],
- [
-  {q:"Vad är 100 − 37?",o:["63","73","67"],a:0},
-  {q:"Vilken planet kallas den röda planeten?",o:["Jupiter","Mars","Saturnus"],a:1},
-  {q:"Vad är 5 × 5?",o:["20","30","25"],a:2},
-  {q:"Vilket är världens största däggdjur?",o:["Elefant","Blåval","Giraff"],a:1},
-  {q:"Hur många minuter är två timmar?",o:["100","120","140"],a:1}
- ],
- [
-  {q:"Vilken världsdel ligger Sverige i?",o:["Europa","Asien","Afrika"],a:0},
-  {q:"Vad är 10 + (6 × 3)?",o:["28","48","36"],a:0},
-  {q:"Vilken gas tar växter upp från luften?",o:["Syre","Koldioxid","Kväve"],a:1},
-  {q:"Hur många ben har en spindel?",o:["6","8","10"],a:1},
-  {q:"Vilken metall dras till en magnet?",o:["Järn","Aluminium","Guld"],a:0}
- ],
- [
-  {q:"Hur många dagar har ett skottår?",o:["365","366","364"],a:1},
-  {q:"Vad heter Sveriges längsta älv?",o:["Klarälven","Dalälven","Göta älv"],a:2},
-  {q:"Vilket tal är störst?",o:["0,8","0,08","0,18"],a:0},
-  {q:"Vad kallas en unge till ett får?",o:["Kalv","Lamm","Killing"],a:1},
-  {q:"Vilket instrument har vanligtvis 88 tangenter?",o:["Gitarr","Piano","Trumpet"],a:1}
- ]
-];
-
-const badgeDefinitions = [
-  {id:"first-riddle",label:"🧩 Första kluringen"},
-  {id:"perfect-quiz",label:"🏆 Full pott på quiz"},
-  {id:"five-missions",label:"🎯 Fem uppdrag"},
-  {id:"fifty-points",label:"⭐ 50 poäng"},
-  {id:"hundred-points",label:"🌟 100 poäng"},
-  {id:"twohundredfifty-points",label:"💎 250 poäng"}
-];
-
-function todayKey() {
-  const parts = new Intl.DateTimeFormat("sv-SE", {
-    timeZone:"Europe/Stockholm",year:"numeric",month:"2-digit",day:"2-digit"
-  }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map(p => [p.type,p.value]));
-  return values.year + "-" + values.month + "-" + values.day;
-}
-function dayIndex() {
-  return Math.floor((Date.parse(todayKey()+"T00:00:00Z") - Date.parse("2026-01-01T00:00:00Z")) / 86400000);
-}
-function todaysRiddle() { return riddles[((dayIndex()%riddles.length)+riddles.length)%riddles.length]; }
-function todaysMission() { return missions[((dayIndex()%missions.length)+missions.length)%missions.length]; }
-function todaysQuiz() { return quizzes[((dayIndex()%quizzes.length)+quizzes.length)%quizzes.length]; }
-function emptyDaily() {
-  return {date:todayKey(),riddleDone:false,quizDone:false,missionDone:false,quizScore:null};
-}
-function activeDaily(data) {
-  return data?.daily?.date === todayKey() ? data.daily : emptyDaily();
-}
-function normalizeAnswer(value) {
-  return String(value).trim().toLocaleLowerCase("sv-SE")
-    .normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
-}
-function showAuthError(error) {
-  const messages = {
-    "auth/invalid-credential":"E-postadressen eller lösenordet stämmer inte.",
-    "auth/user-not-found":"Kontot hittades inte. Kontrollera e-postadressen.",
-    "auth/wrong-password":"Lösenordet verkar inte stämma.",
-    "auth/too-many-requests":"För många försök. Vänta en stund och försök igen.",
-    "auth/network-request-failed":"Ingen kontakt med nätet. Kontrollera anslutningen.",
-    "auth/unauthorized-domain":"Webbplatsens domän behöver läggas till i Firebase Authentication."
-  };
-  authMessage.textContent = messages[error.code] || "Inloggningen misslyckades. Kontrollera uppgifterna och försök igen.";
-}
-async function ensurePlayer(user) {
-  const ref = doc(db,"players",user.uid);
-  const snapshot = await getDoc(ref);
-  if (!snapshot.exists()) {
-    await setDoc(ref,{
-      name:"Glenn",email:user.email,points:0,level:1,badges:[],
-      stats:{riddles:0,quizzes:0,perfectQuizzes:0,missions:0},
-      daily:emptyDaily(),createdAt:serverTimestamp(),updatedAt:serverTimestamp()
-    });
-  }
-  return ref;
-}
-function renderQuiz(daily) {
-  const form = $("quizForm");
-  const questionsEl = $("quizQuestions");
-  const quiz = todaysQuiz();
-  questionsEl.innerHTML = quiz.map((item,index) => `
-    <fieldset class="quiz-question">
-      <legend>${index+1}. ${item.q}</legend>
-      ${item.o.map((option,optionIndex) => `
-        <label class="quiz-option"><input type="radio" name="q${index}" value="${optionIndex}" ${daily.quizDone?"disabled":""} required><span>${option}</span></label>
-      `).join("")}
-    </fieldset>
-  `).join("");
-  $("quizButton").disabled = !!daily.quizDone;
-  if (daily.quizDone) $("quizStatus").textContent = "Klart idag! Du fick " + (daily.quizScore ?? 0) + " av 5 rätt.";
-}
-function renderProfile(data) {
-  currentProfile = data;
-  const daily = activeDaily(data);
-  const points = Number(data.points || 0);
-  $("pointsValue").textContent = points;
-  $("levelValue").textContent = Math.floor(points/50)+1;
-  const badges = new Set(Array.isArray(data.badges)?data.badges:[]);
-  $("badgeList").innerHTML = badgeDefinitions.map(b =>
-    `<span class="badge-chip ${badges.has(b.id)?"":"locked"}">${b.label}${badges.has(b.id)?"":" · låst"}</span>`
-  ).join("");
-  $("riddleText").textContent = todaysRiddle().q;
-  $("missionText").textContent = todaysMission();
-  $("riddleAnswer").disabled = !!daily.riddleDone;
-  $("riddleButton").disabled = !!daily.riddleDone;
-  $("riddleStatus").textContent = daily.riddleDone ? "Kluringen är redan klarad idag! +10 poäng." : "Svara rätt för att få 10 poäng.";
-  $("missionButton").disabled = !!daily.missionDone;
-  $("missionStatus").textContent = daily.missionDone ? "Uppdraget är klart idag! +15 poäng." : "Tryck när du har gjort uppdraget.";
-  renderQuiz(daily);
-}
-function updateLoginView(user) {
-  authPanel.hidden = !!user;
-  gamePanel.hidden = !user;
-}
-async function awardDaily(kind, pointsToAdd, extra = {}) {
-  if (!playerRef) throw new Error("Du måste vara inloggad.");
-  return await runTransaction(db,async transaction => {
-    const snapshot = await transaction.get(playerRef);
-    if (!snapshot.exists()) throw new Error("Spelarprofilen kunde inte hittas.");
-    const data = snapshot.data();
-    const daily = activeDaily(data);
-    const flag = kind + "Done";
-    if (daily[flag]) return {awarded:false,points:Number(data.points||0)};
-    daily[flag] = true;
-    if (kind === "quiz") daily.quizScore = extra.quizScore;
-    const stats = {riddles:0,quizzes:0,perfectQuizzes:0,missions:0,...(data.stats||{})};
-    if (kind === "riddle") stats.riddles += 1;
-    if (kind === "quiz") {
-      stats.quizzes += 1;
-      if (extra.quizScore === 5) stats.perfectQuizzes += 1;
-    }
-    if (kind === "mission") stats.missions += 1;
-    const points = Number(data.points||0) + pointsToAdd;
-    const badges = new Set(Array.isArray(data.badges)?data.badges:[]);
-    if (stats.riddles >= 1) badges.add("first-riddle");
-    if (stats.perfectQuizzes >= 1) badges.add("perfect-quiz");
-    if (stats.missions >= 5) badges.add("five-missions");
-    if (points >= 50) badges.add("fifty-points");
-    if (points >= 100) badges.add("hundred-points");
-    if (points >= 250) badges.add("twohundredfifty-points");
-    transaction.set(playerRef,{
-      name:"Glenn",email:activeUser.email,points,level:Math.floor(points/50)+1,
-      badges:Array.from(badges),stats,daily,updatedAt:serverTimestamp()
-    },{merge:true});
-    return {awarded:true,points};
-  });
-}
-async function showAward(kind,points,extra={}) {
-  gameMessage.textContent = "Sparar dina poäng…";
-  const result = await awardDaily(kind,points,extra);
-  gameMessage.textContent = result.awarded
-    ? "Snyggt jobbat! Du fick " + points + " poäng. Dina framsteg är synkade."
-    : "Den här utmaningen är redan avklarad idag.";
-}
-loginForm.addEventListener("submit",async event => {
-  event.preventDefault();
-  authMessage.textContent = "";
-  loginButton.disabled = true;
-  loginButton.textContent = "Loggar in…";
-  try {
-    const email = $("loginEmail").value.trim();
-    localStorage.setItem("glennRewardsEmail",email);
-    await signInWithEmailAndPassword(auth,email,$("loginPassword").value);
-    $("loginPassword").value = "";
-  } catch(error) {
-    showAuthError(error);
-  } finally {
-    loginButton.disabled = false;
-    loginButton.textContent = "Logga in";
-  }
-});
-$("signOutButton").addEventListener("click",async () => {
-  try { await signOut(auth); authMessage.textContent = "Du är utloggad på den här datorn."; }
-  catch { gameMessage.textContent = "Det gick inte att logga ut. Försök igen."; }
-});
-$("riddleForm").addEventListener("submit",async event => {
-  event.preventDefault();
-  const answer = normalizeAnswer($("riddleAnswer").value);
-  if (!todaysRiddle().a.map(normalizeAnswer).includes(answer)) {
-    $("riddleStatus").textContent = "Inte riktigt. Försök igen!";
-    return;
-  }
-  try {
-    await showAward("riddle",10);
-    $("riddleAnswer").value = "";
-  } catch { $("riddleStatus").textContent = "Kunde inte spara poängen. Kontrollera internet och försök igen."; }
-});
-$("quizForm").addEventListener("submit",async event => {
-  event.preventDefault();
-  const quiz = todaysQuiz();
-  const answers = new FormData(event.currentTarget);
-  const selected = quiz.map((_,index)=>answers.get("q"+index));
-  if (selected.some(value=>value===null)) {
-    $("quizStatus").textContent = "Svara på alla fem frågor först.";
-    return;
-  }
-  const score = quiz.reduce((total,item,index)=>total+(Number(selected[index])===item.a?1:0),0);
-  $("quizButton").disabled = true;
-  try {
-    await showAward("quiz",score*5,{quizScore:score});
-    $("quizStatus").textContent = "Du fick "+score+" av 5 rätt och "+(score*5)+" poäng!";
-    for (const input of event.currentTarget.querySelectorAll("input")) input.disabled = true;
-  } catch {
-    $("quizButton").disabled = false;
-    $("quizStatus").textContent = "Kunde inte spara resultatet. Kontrollera internet och försök igen.";
-  }
-});
-$("missionButton").addEventListener("click",async () => {
-  $("missionButton").disabled = true;
-  try { await showAward("mission",15); }
-  catch { $("missionButton").disabled = false; $("missionStatus").textContent = "Kunde inte spara. Försök igen när internet fungerar."; }
-});
-
-try {
-  await setPersistence(auth,browserLocalPersistence);
-  onAuthStateChanged(auth,async user => {
-    activeUser = user;
-    if (stopProfileListener) { stopProfileListener(); stopProfileListener = null; }
-    playerRef = null;
-    updateLoginView(user);
-    if (!user) { currentProfile = null; return; }
-    authMessage.textContent = "";
-    gameMessage.textContent = "Hämtar Glenns sparade framsteg…";
-    try {
-      playerRef = await ensurePlayer(user);
-      stopProfileListener = onSnapshot(playerRef,snapshot => {
-        if (snapshot.exists()) {
-          renderProfile(snapshot.data());
-          gameMessage.textContent = "✅ Synkat med Glenns konto.";
-        }
-      },() => { gameMessage.textContent = "Kunde inte läsa sparade framsteg. Kontrollera Firestore-reglerna."; });
-    } catch(error) {
-      gameMessage.textContent = error.code === "permission-denied"
-        ? "Åtkomst nekad. Kontrollera Firestore-reglerna för /players/{userId}."
-        : "Kunde inte ansluta till spelarprofilen. Kontrollera internetanslutningen.";
-    }
-  });
-} catch(error) {
-  authMessage.textContent = "Kunde inte starta säker inloggning. Kontrollera Firebase-inställningarna.";
-}
-</script>
 
 </body>
 </html>
