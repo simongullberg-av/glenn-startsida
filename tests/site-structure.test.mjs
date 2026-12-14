@@ -19,13 +19,20 @@ test("page uses CSS-only warm background with no photo dependency",()=>{
   assert.doesNotMatch(html,/background:[^;]*url\(['"]?skridsko/);
 });
 
-test("palette and glass material tokens match the requested design language",()=>{
+test("forest, sage and cerise colors replace the previous accent",()=>{
   for (const token of [
-    "--color-taupe:#8A7663","--color-beige:#D8C7B2","--color-cream:#F4EDE3",
-    "--color-brown:#3E332A","--color-accent:#B7E33A",
-    "--color-white:#FFFFFF","--glass-blur:blur(18px) saturate(1.2)",
-    "--radius-large:34px","--radius-small:21px"
-  ]) assert.ok(html.includes(token),"Missing design token: "+token);
+    "--color-forest:#12302A","--color-sage:#DDE6DA","--color-cerise:#FF2E8A",
+    "--color-accent:var(--color-cerise)","background:rgba(221,230,218,.91)",
+    "h1:after","stroke:var(--color-cerise)"
+  ]) assert.ok(html.includes(token),"Missing palette rule: "+token);
+  assert.doesNotMatch(html,/#B7E33A|#19D3C5|#2B1710/);
+});
+
+test("glass material and panel geometry are preserved",()=>{
+  for (const token of [
+    "--glass-blur:blur(18px) saturate(1.2)","--radius-large:34px",
+    "--radius-small:21px","--shadow-panel:0 21px 55px rgba(0,0,0,.18)"
+  ]) assert.ok(html.includes(token),"Missing glass rule: "+token);
 });
 
 test("golden ratio spacing and type tokens are present",()=>{
