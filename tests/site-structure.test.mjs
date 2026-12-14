@@ -41,3 +41,35 @@ test("startsidan använder den valda Wildhouse-paletten",()=>{
   assert.match(html,/#EADBC8/i);
   assert.match(html,/#19D3C5/i);
 });
+
+test("CSS exposes the exact golden-ratio spacing and type tokens",()=>{
+  for (const token of [
+    "--space-1:8px","--space-2:13px","--space-3:21px",
+    "--space-4:34px","--space-5:55px","--space-6:89px",
+    "--text-body:16px","--text-subheading:26px",
+    "--text-heading:42px","--text-display:68px"
+  ]) assert.ok(html.includes(token),`Missing design token: ${token}`);
+});
+
+test("hero and weather/rewards use the requested desktop proportions",()=>{
+  assert.match(html,/\.hero\{[\s\S]*?grid-template-columns:61\.8fr 38\.2fr/);
+  assert.match(html,/\.dashboard-grid\{[\s\S]*?grid-template-columns:61\.8fr 38\.2fr/);
+  assert.match(html,/\.auth-panel\{[\s\S]*?max-width:calc\(100% \/ var\(--golden-ratio\)\)/);
+  assert.match(html,/--golden-ratio:1\.618/);
+});
+
+test("hero, weather, rewards and login have semantic accessible names",()=>{
+  assert.match(html,/<section class="hero" aria-labelledby="page-title">/);
+  assert.match(html,/<h1 id="page-title">Glenns Startsida<\/h1>/);
+  assert.match(html,/<section class="weather" aria-labelledby="weather-title">/);
+  assert.match(html,/<section class="rewards" id="rewards" aria-labelledby="rewards-title">/);
+  assert.match(html,/<section class="login-area" aria-label="Inloggning till Glenns belöningskonto">/);
+  assert.match(html,/<label for="loginEmail">E-post<\/label>/);
+  assert.match(html,/<label for="loginPassword">Lösenord<\/label>/);
+});
+
+test("all controls retain the 55px minimum tap target",()=>{
+  assert.match(html,/\.btn\{[\s\S]*?min-height:var\(--space-5\)/);
+  assert.match(html,/\.field input,[\s\S]*?min-height:var\(--space-5\)/);
+  assert.match(html,/--radius-control:13px/);
+});
