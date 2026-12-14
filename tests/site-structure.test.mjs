@@ -59,10 +59,10 @@ test("hero and weather/rewards use the requested desktop proportions",()=>{
 });
 
 test("hero, weather, rewards and login have semantic accessible names",()=>{
-  assert.match(html,/<section class="hero" aria-labelledby="page-title">/);
+  assert.match(html,/<header class="hero">/);
   assert.match(html,/<h1 id="page-title">Glenns Startsida<\/h1>/);
   assert.match(html,/<section class="weather" aria-labelledby="weather-title">/);
-  assert.match(html,/<section class="rewards rewards-summary" id="rewards" aria-labelledby="rewards-title">/);
+  assert.match(html,/<section class="rewards-summary" id="rewards" aria-labelledby="rewards-title">/);
   assert.match(html,/<section class="login-area" aria-label="Inloggning till Glenns belöningskonto">/);
   assert.match(html,/<label for="loginEmail">E-post<\/label>/);
   assert.match(html,/<label for="loginPassword">Lösenord<\/label>/);
@@ -77,7 +77,7 @@ test("all controls retain the 55px minimum tap target",()=>{
 test("reward activities are outside the narrow weather/rewards summary grid",()=>{
   const dashboardStart=html.indexOf('<div class="dashboard-grid">');
   const dashboardEnd=html.indexOf('</div>\n\n  <section class="rewards game-area"',dashboardStart);
-  const gameAreaStart=html.indexOf('<section class="rewards game-area"');
+  const gameAreaStart=html.indexOf('<section class="game-area"');
   const gamePanelStart=html.indexOf('id="gamePanel"');
   assert.ok(dashboardStart>=0 && dashboardEnd>dashboardStart);
   assert.ok(gameAreaStart>dashboardEnd);
@@ -90,4 +90,12 @@ test("desktop activities use separate cards and responsive columns",()=>{
   assert.match(html,/@media\(max-width:1100px\)[\s\S]*?\.activity-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
   assert.match(html,/@media\(max-width:760px\)[\s\S]*?\.activity-grid\{grid-template-columns:minmax\(0,1fr\)\}/);
   assert.match(html,/#quizQuestions\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
+});
+
+test("dashboard header and activity cards use a clean non-image layout",()=>{
+  assert.match(html,/<header class="hero">[\\s\\S]*?<h1 id="page-title">Glenns Startsida<\\/h1>/);
+  assert.match(html,/\.apps\{[\\s\\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(html,/\.activity-grid\{[\\s\\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(html,/\.game-area\{[\\s\\S]*?width:100%/);
+  assert.doesNotMatch(html,/background:[^;]*url\(['"]?skridsko/);
 });
