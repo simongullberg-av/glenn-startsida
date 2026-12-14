@@ -3,11 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#F6EDE3">
+<meta name="theme-color" content="#8A7663">
 <title>Glenns Startsida</title>
 <style>
 :root{
-  /* Spacing, golden ratio */
+  /* Palette */
+  --color-taupe:#8A7663;
+  --color-beige:#D8C7B2;
+  --color-cream:#F4EDE3;
+  --color-brown:#3E332A;
+  --color-white:#FFFFFF;
+  --color-secondary:rgba(255,255,255,.72);
+  --color-accent:#B7E33A;
+  --color-accent-ink:#263018;
+  --color-glass-border:rgba(255,255,255,.22);
+  --color-glass-highlight:rgba(255,255,255,.14);
+  --color-glass-dark:rgba(60,45,35,.35);
+  --color-shadow:rgba(0,0,0,.18);
+
+  /* Optional photo layer, empty by default */
+  --bg-image:none;
+
+  /* Glass materials */
+  --glass-panel:linear-gradient(145deg,rgba(255,255,255,.14),rgba(60,45,35,.35));
+  --glass-card:linear-gradient(145deg,rgba(255,255,255,.14),rgba(60,45,35,.35));
+  --glass-soft:rgba(255,255,255,.10);
+  --glass-blur:blur(18px) saturate(1.2);
+  --glass-border:1px solid var(--color-glass-border);
+  --shadow-panel:0 21px 55px rgba(0,0,0,.18);
+
+  /* Golden-ratio spacing */
   --space-1:8px;
   --space-2:13px;
   --space-3:21px;
@@ -15,7 +40,7 @@
   --space-5:55px;
   --space-6:89px;
 
-  /* Type scale, golden ratio */
+  /* Golden-ratio typography */
   --text-body:16px;
   --text-subheading:26px;
   --text-heading:42px;
@@ -23,38 +48,49 @@
   --line-body:1.618;
   --line-heading:1.2;
 
-  /* Warm, restrained palette */
-  --color-cocoa:#2B1710;
-  --color-sand:#EADBC8;
-  --color-turquoise:#19D3C5;
-  --color-turquoise-deep:#087F78;
-  --color-turquoise-soft:rgba(25,211,197,.18);
-  --color-background:#F6EDE3;
-  --color-surface:#FFF8F0;
-  --color-surface-muted:#F1E5D8;
-  --color-text-muted:#70564A;
-  --color-border:rgba(43,23,16,.14);
-  --color-shadow:rgba(43,23,16,.07);
-
-  /* Layout */
+  /* Layout and controls */
   --golden-ratio:1.618;
-  --page-max:1440px;
-  --radius-card:21px;
-  --radius-control:13px;
-  --focus-ring:3px solid var(--color-turquoise-deep);
+  --page-max:1600px;
+  --radius-large:34px;
+  --radius-small:21px;
+  --radius-pill:999px;
+  --tap-target:55px;
+  --focus-ring:3px solid var(--color-accent);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:var(--space-4)}
 body{
   margin:0;
   min-height:100vh;
-  padding:var(--space-4);
-  background:var(--color-background);
-  color:var(--color-cocoa);
+  padding:var(--space-3);
+  overflow-x:hidden;
+  color:var(--color-white);
+  background-color:var(--color-taupe);
+  background-image:
+    var(--bg-image),
+    radial-gradient(ellipse at 12% 18%,rgba(244,237,227,.42),transparent 34%),
+    radial-gradient(ellipse at 86% 24%,rgba(183,227,58,.16),transparent 31%),
+    radial-gradient(ellipse at 58% 92%,rgba(62,51,42,.72),transparent 46%),
+    linear-gradient(135deg,#8A7663 0%,#D8C7B2 48%,#3E332A 100%);
+  background-attachment:fixed;
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
   font-size:var(--text-body);
   line-height:var(--line-body);
 }
+body:before,body:after{
+  content:"";
+  position:fixed;
+  z-index:-1;
+  width:40vw;
+  height:40vw;
+  min-width:360px;
+  min-height:360px;
+  border-radius:50%;
+  filter:blur(70px);
+  pointer-events:none;
+}
+body:before{top:-12vw;left:-9vw;background:rgba(244,237,227,.28)}
+body:after{right:-12vw;bottom:-16vw;background:rgba(183,227,58,.13)}
 button,input{font:inherit}
 button,a,input{-webkit-tap-highlight-color:transparent}
 button:focus-visible,a:focus-visible,input:focus-visible{
@@ -62,413 +98,527 @@ button:focus-visible,a:focus-visible,input:focus-visible{
   outline-offset:var(--space-1);
 }
 [hidden]{display:none!important}
-.page{
+.app-layout{
   width:100%;
   max-width:var(--page-max);
+  min-height:calc(100vh - var(--space-3) * 2);
   margin-inline:auto;
   display:grid;
-  gap:var(--space-5);
-}
-
-/* Header and quick links */
-.hero{
-  display:grid;
+  grid-template-columns:89px minmax(0,1fr);
   gap:var(--space-3);
-  padding:var(--space-4);
-  background:var(--color-sand);
-  border:1px solid var(--color-border);
-  border-radius:var(--radius-card);
+  align-items:stretch;
 }
-.hero-top{
+.sidebar,.dashboard-shell{
+  border:var(--glass-border);
+  background:var(--glass-panel);
+  backdrop-filter:var(--glass-blur);
+  -webkit-backdrop-filter:var(--glass-blur);
+  box-shadow:var(--shadow-panel);
+}
+.sidebar{
+  position:sticky;
+  top:var(--space-3);
+  height:calc(100vh - var(--space-3) * 2);
+  min-height:560px;
+  padding:var(--space-2);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:var(--space-3);
+  border-radius:var(--radius-large);
+}
+.brand-mark{
+  width:var(--space-6);
+  height:var(--space-6);
+  display:grid;
+  place-items:center;
+  border-radius:var(--radius-small);
+  background:var(--color-accent);
+  color:var(--color-accent-ink);
+  font-size:var(--text-subheading);
+  font-weight:900;
+  text-decoration:none;
+}
+.sidebar-nav{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:var(--space-2);
+}
+.sidebar-link{
+  width:var(--space-6);
+  min-height:var(--space-6);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:3px;
+  border:1px solid transparent;
+  border-radius:var(--radius-small);
+  color:var(--color-secondary);
+  text-decoration:none;
+  font-size:11px;
+  line-height:1.2;
+  transition:background .16s,color .16s,border-color .16s;
+}
+.sidebar-link svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sidebar-link:hover,.sidebar-link:focus-visible{
+  color:var(--color-white);
+  background:var(--glass-soft);
+  border-color:var(--color-glass-border);
+}
+.sidebar-link .side-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-spacer{flex:1}
+.sidebar-foot{
+  width:var(--space-6);
+  height:var(--space-6);
+  display:grid;
+  place-items:center;
+  color:var(--color-secondary);
+  border:var(--glass-border);
+  border-radius:50%;
+  background:var(--glass-soft);
+}
+.sidebar-foot svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+.dashboard-shell{
+  min-width:0;
+  padding:var(--space-4);
+  border-radius:var(--radius-large);
+}
+.topbar{
   display:flex;
   align-items:center;
   justify-content:space-between;
   flex-wrap:wrap;
   gap:var(--space-3);
+  margin-bottom:var(--space-4);
 }
-.hero-heading{min-width:0}
+.page-heading{min-width:0}
 h1{
   margin:0;
-  color:var(--color-cocoa);
+  color:var(--color-white);
   font-size:var(--text-display);
-  font-weight:850;
+  font-weight:760;
+  letter-spacing:-.04em;
   line-height:var(--line-heading);
-  letter-spacing:-.035em;
 }
 .welcome{
-  margin:var(--space-2) 0 0;
-  color:var(--color-text-muted);
+  margin:var(--space-1) 0 0;
+  color:var(--color-secondary);
   font-size:var(--text-body);
-  font-weight:650;
 }
 .timebox{
-  min-width:220px;
   display:flex;
   flex-direction:column;
   align-items:flex-end;
   gap:var(--space-1);
-  text-align:right;
 }
 .clock{
-  color:var(--color-cocoa);
+  color:var(--color-white);
   font-size:var(--text-heading);
-  font-weight:850;
+  font-weight:720;
   line-height:var(--line-heading);
   font-variant-numeric:tabular-nums;
+  letter-spacing:-.03em;
 }
-.date{color:var(--color-text-muted);font-weight:650;text-transform:capitalize}
-.apps-label{
-  margin:0 0 var(--space-1);
-  color:var(--color-text-muted);
-  font-size:var(--text-body);
-  font-weight:750;
-}
-.apps{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:var(--space-2);
-}
-.tile{
-  min-width:0;
-  min-height:var(--space-5);
-  padding:var(--space-2) var(--space-3);
+.date{color:var(--color-secondary);text-transform:capitalize}
+.top-tabs{
   display:flex;
   align-items:center;
+  gap:var(--space-1);
+  padding:5px;
+  border:var(--glass-border);
+  border-radius:var(--radius-pill);
+  background:rgba(40,31,25,.22);
+}
+.top-tab{
+  min-height:var(--tap-target);
+  padding:var(--space-1) var(--space-3);
+  display:inline-flex;
+  align-items:center;
   justify-content:center;
-  gap:var(--space-2);
-  background:var(--color-surface);
-  border:1px solid var(--color-border);
-  border-radius:var(--radius-control);
-  color:var(--color-cocoa);
-  text-align:center;
+  border-radius:var(--radius-pill);
+  color:var(--color-secondary);
   text-decoration:none;
-  font-weight:750;
-  transition:background .14s,border-color .14s,transform .14s;
+  font-weight:650;
+  white-space:nowrap;
 }
-.tile:hover,.tile:focus-visible{
-  background:var(--color-turquoise-soft);
-  border-color:var(--color-turquoise-deep);
-  transform:translateY(-2px);
-}
-.tile:active{transform:translateY(1px)}
-.tile .emoji{font-size:var(--text-subheading);line-height:var(--line-heading)}
-.tile strong{font-size:var(--text-body);line-height:var(--line-heading)}
+.top-tab:hover,.top-tab:focus-visible{color:var(--color-white);background:rgba(255,255,255,.10)}
+.top-tab.active{background:var(--color-accent);color:var(--color-accent-ink);font-weight:800}
 
-/* Main dashboard */
 .dashboard-grid{
   display:grid;
   grid-template-columns:61.8fr 38.2fr;
-  align-items:stretch;
   gap:var(--space-3);
+  align-items:start;
 }
-.weather,.rewards-summary,.game-area{
+.left-column,.right-column{display:grid;gap:var(--space-3);min-width:0}
+.glass-card{
   min-width:0;
   padding:var(--space-3);
-  background:var(--color-surface);
-  border:1px solid var(--color-border);
-  border-radius:var(--radius-card);
-  box-shadow:0 var(--space-1) var(--space-3) var(--color-shadow);
+  border:var(--glass-border);
+  border-radius:var(--radius-large);
+  background:var(--glass-card);
+  backdrop-filter:var(--glass-blur);
+  -webkit-backdrop-filter:var(--glass-blur);
+  box-shadow:var(--shadow-panel);
 }
-.weather-head,.rewards-head,.week-head{
+.card-heading{
   display:flex;
-  align-items:baseline;
+  align-items:flex-start;
   justify-content:space-between;
   flex-wrap:wrap;
   gap:var(--space-2);
 }
-h2{
+.card-title{
   margin:0;
-  color:var(--color-cocoa);
+  color:var(--color-white);
   font-size:var(--text-heading);
-  font-weight:800;
+  font-weight:720;
   line-height:var(--line-heading);
-  letter-spacing:-.02em;
+  letter-spacing:-.025em;
 }
-.weather-note,.rewards-intro{
-  margin:var(--space-2) 0 0;
-  color:var(--color-text-muted);
+.card-kicker{
+  margin:0 0 var(--space-1);
+  color:var(--color-secondary);
   font-size:var(--text-body);
+  font-weight:650;
 }
+.card-subtitle{margin:var(--space-1) 0 0;color:var(--color-secondary)}
+.card-actions{display:flex;gap:var(--space-1);flex-wrap:wrap}
+.icon-button{
+  width:var(--tap-target);
+  height:var(--tap-target);
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+  border:var(--glass-border);
+  border-radius:50%;
+  background:var(--glass-soft);
+  color:var(--color-white);
+  text-decoration:none;
+}
+.icon-button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* Weather */
+.weather-card{min-height:440px}
+.weather-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:var(--space-2);
+}
+.weather-main{
+  margin-top:var(--space-3);
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-items:end;
+  gap:var(--space-3);
+}
+.weather-location{color:var(--color-secondary);font-size:var(--text-body)}
+.weather-temp-line{display:flex;align-items:flex-start;gap:var(--space-2)}
+.weather-temp{
+  color:var(--color-white);
+  font-size:clamp(68px,8vw,var(--text-display));
+  font-weight:720;
+  line-height:1;
+  letter-spacing:-.06em;
+  font-variant-numeric:tabular-nums;
+}
+.weather-condition{padding-bottom:var(--space-1);color:var(--color-secondary);font-size:var(--text-body)}
+.weather-condition-icon{font-size:var(--text-heading);line-height:1}
+.weather-range{color:var(--color-secondary);font-size:var(--text-body)}
+.weather-chart{
+  width:100%;
+  height:100px;
+  margin-top:var(--space-2);
+  overflow:visible;
+}
+.weather-chart .chart-grid{stroke:rgba(255,255,255,.16);stroke-width:1;stroke-dasharray:3 7}
+.weather-chart .chart-line{fill:none;stroke:var(--color-accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.weather-chart .chart-dot{fill:var(--color-accent);stroke:var(--color-brown);stroke-width:2}
+.weather-chart .chart-area{fill:url(#weatherFill)}
 .forecast{
   display:grid;
   grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:var(--space-2);
-  margin-top:var(--space-3);
+  gap:var(--space-1);
+  margin-top:var(--space-2);
 }
 .day{
   min-width:0;
   min-height:var(--space-6);
-  padding:var(--space-2);
+  padding:var(--space-2) var(--space-1);
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
   gap:var(--space-1);
-  background:var(--color-background);
-  border:1px solid var(--color-border);
-  border-radius:var(--radius-control);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:var(--radius-small);
+  background:rgba(30,24,20,.20);
   text-align:center;
 }
-.day-name{color:var(--color-text-muted);font-weight:750;text-transform:capitalize}
-.day-icon{font-size:var(--text-heading);line-height:var(--line-heading)}
-.temps{color:var(--color-cocoa);font-weight:800}
-.rain,.status{color:var(--color-text-muted);font-size:var(--text-body)}
+.day-name{color:var(--color-secondary);font-size:13px;font-weight:650;text-transform:capitalize}
+.day-icon{font-size:var(--text-subheading);line-height:var(--line-heading);filter:saturate(.25)}
+.temps{color:var(--color-white);font-weight:750;font-size:var(--text-body)}
+.rain,.status{color:var(--color-secondary);font-size:13px}
 .status{margin:var(--space-2) 0 0}
-.rewards-summary{display:flex;flex-direction:column;justify-content:center;gap:var(--space-3)}
-.rewards-summary .rewards-intro{max-width:38ch}
-.summary-stats{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:var(--space-2);
-}
-.summary-stat{
-  padding:var(--space-2);
-  background:var(--color-background);
-  border:1px solid var(--color-border);
-  border-radius:var(--radius-control);
-  color:var(--color-text-muted);
-  font-size:var(--text-body);
-}
-.summary-stat strong{
-  display:block;
-  color:var(--color-cocoa);
-  font-size:var(--text-subheading);
-  line-height:var(--line-heading);
-}
-
-/* Signed-in reward dashboard, full width */
-.game-area{width:100%;min-width:0}
-.game-panel{margin:0;min-width:0}
-.playerbar{
+.weather-foot{
+  margin-top:var(--space-2);
   display:flex;
   justify-content:space-between;
-  align-items:center;
   flex-wrap:wrap;
   gap:var(--space-2);
+  color:var(--color-secondary);
+  font-size:13px;
 }
-.playername{color:var(--color-cocoa);font-size:var(--text-subheading);font-weight:850}
-.playerstats,.week-meta{display:flex;flex-wrap:wrap;gap:var(--space-1)}
-.stat-pill,.week-pill{
-  min-height:var(--space-5);
+
+/* Missions and points */
+.rewards-card{min-height:420px}
+.rewards-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-2)}
+.rewards-intro{margin:var(--space-1) 0 0;color:var(--color-secondary);font-size:var(--text-body)}
+.game-panel{margin-top:var(--space-3);min-width:0}
+.playerbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-2)}
+.playername{color:var(--color-white);font-size:var(--text-subheading);font-weight:720}
+.playerstats{display:flex;flex-wrap:wrap;gap:var(--space-1)}
+.stat-pill{
+  min-height:var(--tap-target);
   padding:var(--space-1) var(--space-2);
   display:inline-flex;
   align-items:center;
-  background:var(--color-background);
-  border:1px solid var(--color-border);
-  border-radius:var(--radius-control);
-  color:var(--color-cocoa);
-  font-weight:800;
+  border:var(--glass-border);
+  border-radius:var(--radius-pill);
+  background:rgba(255,255,255,.10);
+  color:var(--color-white);
+  font-weight:700;
 }
-.btn{
-  min-height:var(--space-5);
-  padding:var(--space-1) var(--space-3);
-  border:0;
-  border-radius:var(--radius-control);
-  background:var(--color-turquoise);
-  color:var(--color-cocoa);
-  font-size:var(--text-body);
-  font-weight:750;
-  line-height:var(--line-heading);
-  cursor:pointer;
-  box-shadow:inset 0 calc(-1 * var(--space-1)) 0 var(--color-turquoise-deep);
-  transition:transform .14s,filter .14s;
-}
-.btn:hover:not(:disabled){filter:brightness(.96);transform:translateY(-1px)}
-.btn:active:not(:disabled){transform:translateY(1px)}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.btn.secondary{background:var(--color-cocoa);color:var(--color-surface);box-shadow:none}
-.level-panel,.week-panel,.activity{
+.points-hero{
   margin-top:var(--space-3);
   padding:var(--space-3);
-  background:var(--color-background);
-  border:1px solid var(--color-border);
-  border-radius:var(--radius-card);
-}
-.level-meta{
   display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-  flex-wrap:wrap;
-  gap:var(--space-2);
-  color:var(--color-text-muted);
-  font-weight:750;
+  align-items:center;
+  gap:var(--space-3);
+  border:var(--glass-border);
+  border-radius:var(--radius-small);
+  background:rgba(30,24,20,.18);
 }
-.level-track,.week-track{
-  height:var(--space-1);
-  margin-top:var(--space-2);
-  overflow:hidden;
-  border-radius:var(--radius-control);
-  background:rgba(43,23,16,.14);
-}
-.level-fill,.week-fill{
-  width:0;
-  height:100%;
-  border-radius:var(--radius-control);
-  background:var(--color-turquoise-deep);
-  transition:width .25s ease;
-}
-.week-head h3,.activity h3{
-  margin:0;
-  color:var(--color-cocoa);
-  font-size:var(--text-subheading);
-  font-weight:800;
-  line-height:var(--line-heading);
-}
-.week-days{
+.points-ring{
+  width:142px;
+  height:142px;
+  flex:0 0 142px;
+  position:relative;
   display:grid;
-  grid-template-columns:repeat(7,minmax(0,1fr));
-  gap:var(--space-1);
-  margin-top:var(--space-3);
+  place-items:center;
 }
-.week-day{
-  min-width:0;
-  min-height:var(--space-6);
-  padding:var(--space-1);
+.points-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.points-ring-track{fill:none;stroke:rgba(255,255,255,.15);stroke-width:8}
+.points-ring-progress{
+  fill:none;
+  stroke:var(--color-accent);
+  stroke-width:8;
+  stroke-linecap:round;
+  stroke-dasharray:326.73;
+  stroke-dashoffset:326.73;
+  transition:stroke-dashoffset .35s ease;
+}
+.points-ring-copy{
+  position:absolute;
+  inset:0;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:var(--space-1);
-  border-radius:var(--radius-control);
-  background:var(--color-surface);
-  color:var(--color-text-muted);
+  line-height:var(--line-heading);
 }
-.week-day.is-active{background:var(--color-turquoise-soft);color:var(--color-cocoa)}
-.week-day-name,.week-day-count{font-size:var(--text-body);font-weight:700;text-transform:capitalize}
-.week-day-mark{font-size:var(--text-subheading);font-weight:850;line-height:var(--line-heading)}
-.week-footnote{margin:var(--space-2) 0 0;color:var(--color-text-muted);font-size:var(--text-body)}
-.badges{display:flex;flex-wrap:wrap;gap:var(--space-1);margin-top:var(--space-3)}
-.badge-chip{
-  min-height:var(--space-5);
-  padding:var(--space-1) var(--space-2);
-  display:inline-flex;
-  align-items:center;
-  background:var(--color-surface);
-  border:1px solid var(--color-border);
-  border-radius:var(--radius-control);
-  color:var(--color-cocoa);
-  font-size:var(--text-body);
-  font-weight:700;
-}
-.badge-chip:not(.locked){background:var(--color-turquoise-soft);border-color:rgba(8,127,120,.35)}
-.badge-chip.locked{opacity:.55}
-.activity-grid{
+.points-ring-value{font-size:var(--text-heading);font-weight:760;font-variant-numeric:tabular-nums}
+.points-ring-label{color:var(--color-secondary);font-size:13px}
+.points-summary{min-width:0}
+.points-summary strong{display:block;color:var(--color-white);font-size:var(--text-subheading);line-height:var(--line-heading)}
+.points-summary span{color:var(--color-secondary);font-size:var(--text-body)}
+.level-panel{margin-top:var(--space-2)}
+.level-meta{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:var(--space-1);color:var(--color-secondary);font-size:13px}
+.level-track,.week-track{height:6px;margin-top:var(--space-1);overflow:hidden;border-radius:var(--radius-pill);background:rgba(255,255,255,.14)}
+.level-fill,.week-fill{width:0;height:100%;border-radius:var(--radius-pill);background:var(--color-accent);transition:width .25s ease}
+.mission-actions{
+  margin-top:var(--space-3);
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  align-items:start;
-  gap:var(--space-3);
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--space-2);
 }
-.activity{min-width:0;margin:var(--space-3) 0 0;overflow-wrap:anywhere}
-.activity p{margin:var(--space-2) 0 var(--space-3);color:var(--color-text-muted);font-size:var(--text-body)}
-.activity form{margin:0}
-#quizQuestions{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-1);min-width:0}
-.quiz-question{
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
+.mission-action{
   min-width:0;
-  margin:var(--space-2) 0 0;
-  padding:var(--space-2) 0 0;
-  border:0;
-  border-top:1px solid var(--color-border);
-}
-.quiz-question legend{padding:0 0 var(--space-1);color:var(--color-cocoa);font-size:var(--text-body);font-weight:750;line-height:var(--line-body)}
-.quiz-option{
+  min-height:var(--tap-target);
+  padding:var(--space-2);
   display:flex;
   align-items:center;
-  width:100%;
-  min-width:0;
-  min-height:var(--space-5);
-  padding:var(--space-1);
   gap:var(--space-2);
-  border-radius:var(--radius-control);
-  color:var(--color-text-muted);
+  border:var(--glass-border);
+  border-radius:var(--radius-pill);
+  background:rgba(255,255,255,.10);
+  color:var(--color-white);
+  text-decoration:none;
+  text-align:left;
   font-size:var(--text-body);
-  line-height:var(--line-body);
-  cursor:pointer;
+  font-weight:650;
+  transition:background .15s,border-color .15s;
 }
-.quiz-option:hover{background:var(--color-turquoise-soft)}
-.quiz-option span{min-width:0;overflow-wrap:anywhere}
-.quiz-option input{flex:0 0 auto;width:var(--space-2);height:var(--space-2);margin:0;accent-color:var(--color-turquoise-deep)}
-.field label{display:block;margin-bottom:var(--space-1);color:var(--color-text-muted);font-size:var(--text-body);font-weight:700}
-.field input,.activity input[type="text"]{
-  width:100%;
+.mission-action:hover,.mission-action:focus-visible{background:rgba(255,255,255,.18);border-color:var(--color-accent)}
+.mission-action .mission-icon{
+  width:34px;height:34px;flex:0 0 34px;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:rgba(255,255,255,.12);
+  font-size:18px;
+}
+.mission-action.primary{background:var(--color-accent);color:var(--color-accent-ink);border-color:var(--color-accent)}
+.mission-action.primary .mission-icon{background:rgba(38,48,24,.10)}
+.week-panel{margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--color-glass-border)}
+.week-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:var(--space-2)}
+.week-head h3{margin:0;color:var(--color-white);font-size:var(--text-body);font-weight:700}
+.week-meta{display:flex;gap:var(--space-1);flex-wrap:wrap}
+.week-pill{color:var(--color-secondary);font-size:12px}
+.week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-1);margin-top:var(--space-2)}
+.week-day{min-width:0;min-height:54px;padding:var(--space-1) 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:var(--radius-small);background:rgba(255,255,255,.08);color:var(--color-secondary)}
+.week-day.is-active{background:var(--color-accent);color:var(--color-accent-ink)}
+.week-day-name,.week-day-count{font-size:11px;font-weight:700;text-transform:capitalize}
+.week-day-mark{font-size:var(--text-body);font-weight:850;line-height:1.2}
+.week-footnote{margin:var(--space-1) 0 0;color:var(--color-secondary);font-size:12px}
+.badges{display:flex;flex-wrap:wrap;gap:var(--space-1);margin-top:var(--space-2)}
+.badge-chip{min-height:36px;padding:var(--space-1) var(--space-2);display:inline-flex;align-items:center;border:1px solid var(--color-glass-border);border-radius:var(--radius-pill);background:rgba(255,255,255,.08);color:var(--color-white);font-size:13px;font-weight:650}
+.badge-chip:not(.locked){background:var(--color-accent);color:var(--color-accent-ink);border-color:var(--color-accent)}
+.badge-chip.locked{opacity:.55}
+.activity-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-2);margin-top:var(--space-3)}
+.activity{
   min-width:0;
-  min-height:var(--space-5);
+  padding:var(--space-3);
+  border:var(--glass-border);
+  border-radius:var(--radius-small);
+  background:rgba(30,24,20,.18);
+  overflow-wrap:anywhere;
+}
+.activity h3{margin:0;color:var(--color-white);font-size:var(--text-subheading);font-weight:700;line-height:var(--line-heading)}
+.activity p{margin:var(--space-2) 0 var(--space-3);color:var(--color-secondary);font-size:var(--text-body)}
+.activity form{margin:0}
+#quizQuestions{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-1);min-width:0}
+.quiz-question{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;margin:var(--space-2) 0 0;padding:var(--space-2) 0 0;border:0;border-top:1px solid var(--color-glass-border)}
+.quiz-question legend{padding:0 0 var(--space-1);color:var(--color-white);font-size:var(--text-body);font-weight:700;line-height:var(--line-body)}
+.quiz-option{display:flex;align-items:center;width:100%;min-width:0;min-height:var(--tap-target);padding:var(--space-1);gap:var(--space-2);border-radius:var(--radius-pill);color:var(--color-secondary);font-size:var(--text-body);line-height:var(--line-body);cursor:pointer}
+.quiz-option:hover{background:rgba(255,255,255,.10)}
+.quiz-option span{min-width:0;overflow-wrap:anywhere}
+.quiz-option input{flex:0 0 auto;width:var(--space-2);height:var(--space-2);margin:0;accent-color:var(--color-accent)}
+.field label{display:block;margin-bottom:var(--space-1);color:var(--color-secondary);font-size:var(--text-body);font-weight:650}
+.field input,.activity input[type="text"]{
+  width:100%;min-width:0;min-height:var(--tap-target);
   padding:var(--space-1) var(--space-2);
-  border:1px solid var(--color-border);
-  border-radius:var(--radius-control);
-  background:var(--color-surface);
-  color:var(--color-cocoa);
+  border:1px solid var(--color-glass-border);
+  border-radius:var(--radius-pill);
+  background:rgba(255,255,255,.10);
+  color:var(--color-white);
   font-size:var(--text-body);
 }
+.field input::placeholder,.activity input[type="text"]::placeholder{color:rgba(255,255,255,.56)}
 .activity input[type="text"]{margin:var(--space-1) 0 var(--space-2)}
 .field input:focus-visible,.activity input[type="text"]:focus-visible{outline:var(--focus-ring);outline-offset:var(--space-1)}
-.activity-status,.auth-message,.game-message{min-height:var(--text-body);margin:var(--space-2) 0 0;color:var(--color-text-muted);font-size:var(--text-body)}
+.btn{
+  min-height:var(--tap-target);
+  padding:var(--space-1) var(--space-3);
+  border:1px solid var(--color-accent);
+  border-radius:var(--radius-pill);
+  background:var(--color-accent);
+  color:var(--color-accent-ink);
+  font-size:var(--text-body);
+  font-weight:800;
+  line-height:var(--line-heading);
+  cursor:pointer;
+  transition:filter .15s,transform .15s;
+}
+.btn:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.secondary{background:rgba(255,255,255,.10);border-color:var(--color-glass-border);color:var(--color-white)}
+.activity-status,.auth-message,.game-message{min-height:var(--text-body);margin:var(--space-2) 0 0;color:var(--color-secondary);font-size:var(--text-body)}
 .signout{margin-left:auto}
 
-/* Login */
-.login-area{width:100%}
-.auth-panel{
-  width:100%;
-  max-width:calc(100% / var(--golden-ratio));
-  margin-inline:auto;
-  padding:var(--space-4);
-  background:var(--color-surface);
-  border:1px solid var(--color-border);
-  border-radius:var(--radius-card);
-  box-shadow:0 var(--space-1) var(--space-3) var(--color-shadow);
+/* Login panel */
+.login-card{padding:var(--space-3)}
+.login-card h3{margin:0;color:var(--color-white);font-size:var(--text-subheading);font-weight:720;line-height:var(--line-heading)}
+.login-card .rewards-intro{color:var(--color-secondary)}
+.login-lock{
+  width:55px;height:55px;margin-bottom:var(--space-2);
+  display:grid;place-items:center;
+  border:var(--glass-border);border-radius:50%;
+  background:rgba(255,255,255,.10);
+  color:var(--color-white);
 }
-.auth-panel h3{margin:0;color:var(--color-cocoa);font-size:var(--text-subheading);font-weight:800;line-height:var(--line-heading)}
-.auth-form{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);margin-top:var(--space-3);align-items:end}
-.auth-form .btn{grid-column:1 / -1}
+.login-lock svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.auth-panel{width:100%;margin-inline:auto}
+.auth-form{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-2);margin-top:var(--space-3)}
 .auth-actions{display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-2)}
-.text-button{
-  min-height:var(--space-5);
-  padding:var(--space-1) 0;
-  border:0;
-  background:transparent;
-  color:var(--color-turquoise-deep);
-  font-size:var(--text-body);
-  font-weight:750;
-  text-decoration:underline;
-  cursor:pointer;
-}
+.text-button{min-height:var(--tap-target);padding:var(--space-1) 0;border:0;background:transparent;color:var(--color-accent);font-size:var(--text-body);font-weight:750;text-decoration:underline;cursor:pointer}
 .text-button:disabled{opacity:.55;cursor:wait}
-footer{margin:0;color:var(--color-text-muted);font-size:var(--text-body);text-align:center}
+footer{padding-top:var(--space-2);color:var(--color-secondary);font-size:13px;text-align:center}
 
-@media(max-width:1100px){
-  body{padding:var(--space-3)}
+/* Layout breakpoints */
+@media(max-width:1180px){
+  body{padding:var(--space-2)}
+  .app-layout{grid-template-columns:76px minmax(0,1fr);gap:var(--space-2)}
+  .dashboard-shell{padding:var(--space-3)}
   .dashboard-grid{grid-template-columns:minmax(0,1fr)}
-  .activity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hero{padding:var(--space-3)}
-  .auth-panel{max-width:calc(100% / var(--golden-ratio))}
+  .right-column{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .rewards-card{grid-row:span 2}
+  .login-card{position:sticky;top:var(--space-3)}
 }
 @media(max-width:760px){
-  .apps{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .activity-grid{grid-template-columns:minmax(0,1fr)}
-  .forecast{grid-template-columns:repeat(5,minmax(108px,1fr));overflow-x:auto;padding-bottom:var(--space-1)}
-  .weather-head{align-items:flex-start}
+  body{padding:var(--space-2)}
+  .app-layout{display:flex;flex-direction:column;gap:var(--space-2)}
+  .sidebar{
+    position:static;
+    width:100%;
+    height:auto;
+    min-height:0;
+    padding:var(--space-1);
+    flex-direction:row;
+    justify-content:space-between;
+    border-radius:var(--radius-small);
+  }
+  .brand-mark{width:var(--tap-target);height:var(--tap-target);flex:0 0 var(--tap-target)}
+  .sidebar-nav{width:auto;flex:1;flex-direction:row;justify-content:space-evenly;gap:var(--space-1)}
+  .sidebar-link{width:auto;min-width:var(--tap-target);min-height:var(--tap-target);padding:var(--space-1)}
+  .sidebar-link .side-label{display:none}
+  .sidebar-spacer,.sidebar-foot{display:none}
+  .dashboard-shell{padding:var(--space-3);border-radius:var(--radius-large)}
+  .topbar{align-items:flex-start}
   h1{font-size:var(--text-heading)}
-  h2{font-size:var(--text-heading)}
+  .timebox{align-items:flex-start}
   .clock{font-size:var(--text-subheading)}
-  .timebox{min-width:0;align-items:flex-start;text-align:left}
-  .auth-panel{max-width:100%;padding:var(--space-4)}
-  .auth-form{grid-template-columns:minmax(0,1fr)}
-  .auth-form .btn{grid-column:auto}
-  .playerstats{gap:var(--space-1)}
+  .top-tabs{width:100%;overflow-x:auto;justify-content:flex-start}
+  .top-tab{flex:1;padding-inline:var(--space-2)}
+  .dashboard-grid{grid-template-columns:minmax(0,1fr)}
+  .right-column{grid-template-columns:minmax(0,1fr)}
+  .rewards-card{grid-row:auto}
+  .login-card{position:static}
+  .weather-temp{font-size:var(--text-display)}
+  .forecast{grid-template-columns:repeat(5,minmax(100px,1fr));overflow-x:auto;padding-bottom:var(--space-1)}
+  .mission-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
   .week-days{gap:var(--space-1)}
-  .week-day{min-height:var(--space-6)}
-  .week-day-name,.week-day-count{font-size:var(--text-body)}
+  .week-day{min-height:var(--tap-target)}
+  .week-day-name,.week-day-count{font-size:11px}
+  .points-ring{width:120px;height:120px;flex-basis:120px}
 }
 @media(max-width:420px){
-  body{padding:var(--space-2)}
-  .page{gap:var(--space-4)}
-  .hero,.weather,.rewards-summary,.game-area{padding:var(--space-2)}
-  .apps{grid-template-columns:minmax(0,1fr)}
-  .tile{justify-content:flex-start}
-  .summary-stats{grid-template-columns:1fr 1fr}
+  .dashboard-shell{padding:var(--space-2)}
+  .glass-card{padding:var(--space-2)}
+  .card-title{font-size:var(--text-subheading)}
+  .mission-actions{grid-template-columns:minmax(0,1fr)}
+  .points-hero{gap:var(--space-2);padding:var(--space-2)}
+  .points-ring{width:105px;height:105px;flex-basis:105px}
+  .points-ring-value{font-size:var(--text-subheading)}
+  .week-days{gap:4px}
   .week-day{padding:var(--space-1) 2px}
-  .week-day-name,.week-day-count{font-size:13px}
+  .week-day-name,.week-day-count{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -477,10 +627,33 @@ footer{margin:0;color:var(--color-text-muted);font-size:var(--text-body);text-al
 </style>
 </head>
 <body>
-<main class="page">
-  <header class="hero">
-    <div class="hero-top">
-      <div class="hero-heading">
+<div class="app-layout">
+  <aside class="sidebar" aria-label="Snabbnavigering">
+    <a class="brand-mark" href="#overview" aria-label="Glenns startsida">G</a>
+    <nav class="sidebar-nav" aria-label="Webbplatser">
+      <a class="sidebar-link" href="https://skolon.se" aria-label="Skolon" title="Skolon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5 12 3l8 2.5v13L12 21l-8-2.5z"/><path d="m4 8 8 2.5L20 8M12 10.5V21"/></svg><span class="side-label">Skolon</span>
+      </a>
+      <a class="sidebar-link" href="https://www.google.se" aria-label="Google" title="Google">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span class="side-label">Google</span>
+      </a>
+      <a class="sidebar-link" href="https://classroom.google.com" aria-label="Google Classroom" title="Google Classroom">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4z"/><path d="M8 9h8M8 13h5M8 17h3"/></svg><span class="side-label">Classroom</span>
+      </a>
+      <a class="sidebar-link" href="https://dashboard.blooket.com/my-sets" aria-label="Blooket" title="Blooket">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span class="side-label">Blooket</span>
+      </a>
+    </nav>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-foot" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.1h-2.6v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1A1.7 1.7 0 0 0 8 15a1.7 1.7 0 0 0-1.5-1H6.4v-2.6h.1A1.7 1.7 0 0 0 8 10a1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V5h2.6v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1v2.6h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </div>
+  </aside>
+
+  <main class="dashboard-shell" id="overview">
+    <header class="topbar">
+      <div class="page-heading">
+        <p class="card-kicker">DIN PERSONLIGA STARTSIDA</p>
         <h1 id="page-title">Glenns Startsida</h1>
         <p class="welcome">Välkommen! Vad vill du göra idag?</p>
       </div>
@@ -488,128 +661,176 @@ footer{margin:0;color:var(--color-text-muted);font-size:var(--text-body);text-al
         <div class="clock" id="clock">--:--</div>
         <div class="date" id="date"></div>
       </div>
-    </div>
-    <nav aria-label="Glenns webbplatser">
-      <p class="apps-label">Dina webbplatser</p>
-      <div class="apps">
-        <a class="tile" href="https://skolon.se"><span class="emoji" aria-hidden="true">🎒</span><strong>Skolon</strong></a>
-        <a class="tile" href="https://www.google.se"><span class="emoji" aria-hidden="true">🔎</span><strong>Google</strong></a>
-        <a class="tile" href="https://classroom.google.com"><span class="emoji" aria-hidden="true">📚</span><strong>Google Classroom</strong></a>
-        <a class="tile" href="https://dashboard.blooket.com/my-sets"><span class="emoji" aria-hidden="true">🎮</span><strong>Blooket</strong></a>
-      </div>
+    </header>
+
+    <nav class="top-tabs" aria-label="Dashboard">
+      <a class="top-tab active" href="#overview">Översikt</a>
+      <a class="top-tab" href="#weather">Väder</a>
+      <a class="top-tab" href="#rewards">Belöningar</a>
+      <a class="top-tab" href="#login">Konto</a>
     </nav>
-  </header>
 
-  <div class="dashboard-grid">
-    <section class="weather" aria-labelledby="weather-title">
-      <div class="weather-head">
-        <h2 id="weather-title">❄ Väder kommande dagar</h2>
-        <span class="weather-note">Upplands Väsby · Uppdateras automatiskt</span>
-      </div>
-      <div id="forecast" class="forecast"><div class="status">Hämtar väderprognos…</div></div>
-      <div id="weatherStatus" class="status">Prognos från Open-Meteo</div>
-    </section>
-
-    <section class="rewards-summary" id="rewards" aria-labelledby="rewards-title">
-      <div>
-        <h2 id="rewards-title">⭐ Dagens uppdrag &amp; belöningar</h2>
-        <p class="rewards-intro">Lös kluringar, samla poäng och lås upp medaljer. Dina framsteg följer med mellan datorerna.</p>
-      </div>
-      <div class="summary-stats" aria-label="Belöningar">
-        <div class="summary-stat"><strong>🧠</strong>Kluring</div>
-        <div class="summary-stat"><strong>🏆</strong>Quiz</div>
-        <div class="summary-stat"><strong>🎯</strong>Uppdrag</div>
-        <div class="summary-stat"><strong>⭐</strong>Poäng</div>
-      </div>
-    </section>
-  </div>
-
-  <section class="game-area" aria-label="Glenns uppgifter och belöningar">
-    <div class="game-panel" id="gamePanel" hidden>
-      <div class="playerbar">
-        <div class="playername">🏅 Glenns belöningar</div>
-        <div class="playerstats">
-          <span class="stat-pill">⭐ <span id="pointsValue">0</span> poäng</span>
-          <span class="stat-pill">🏔️ Nivå <span id="levelValue">1</span></span>
-          <button class="btn secondary signout" id="signOutButton" type="button">Logga ut</button>
-        </div>
-      </div>
-      <div class="level-panel">
-        <div class="level-meta"><strong>Din nästa nivå</strong><span id="levelProgressText">0 av 50 poäng till nästa nivå</span></div>
-        <div class="level-track" role="progressbar" aria-label="Framsteg till nästa nivå" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0">
-          <div class="level-fill" id="levelProgress"></div>
-        </div>
-      </div>
-      <section class="week-panel" aria-label="Veckans framsteg">
-        <div class="week-head">
-          <h3>📅 Senaste sju dagarna</h3>
-          <div class="week-meta">
-            <span class="week-pill"><span id="weekTasks">0 av 21</span> uppdrag</span>
-            <span class="week-pill">🔥 <span id="streakValue">0</span> dagar i rad</span>
-            <span class="week-pill"><span id="weekActiveDays">0 av 7 dagar</span></span>
+    <div class="dashboard-grid">
+      <div class="left-column">
+        <section class="glass-card weather-card" id="weather" aria-labelledby="weather-title">
+          <div class="weather-head">
+            <div>
+              <p class="card-kicker">LOKALT VÄDER</p>
+              <h2 class="card-title" id="weather-title">❄ Väder kommande dagar</h2>
+              <p class="weather-location">Upplands Väsby · Uppdateras automatiskt</p>
+            </div>
+            <a class="icon-button" href="#weather" aria-label="Väderöversikt">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M8.5 4.5l3.5 2 3.5-2M8.5 19.5l3.5-2 3.5 2"/></svg>
+            </a>
           </div>
-        </div>
-        <div class="week-track" role="progressbar" aria-label="Aktiviteter senaste sju dagarna" aria-valuemin="0" aria-valuemax="21" aria-valuenow="0">
-          <div class="week-fill" id="weekBar"></div>
-        </div>
-        <div class="week-days" id="weekDays"></div>
-        <p class="week-footnote">En dag räknas som aktiv när du klarar minst en av dagens tre aktiviteter.</p>
-      </section>
-      <div class="badges" id="badgeList" aria-label="Medaljer"></div>
-      <div class="activity-grid">
-        <article class="activity">
-          <h3>🧠 Dagens kluring</h3>
-          <p id="riddleText"></p>
-          <form id="riddleForm">
-            <label class="field"><span>Ditt svar</span><input id="riddleAnswer" type="text" autocomplete="off" placeholder="Skriv ditt svar här" required></label>
-            <button class="btn" id="riddleButton" type="submit">Svara · 10 poäng</button>
-          </form>
-          <div class="activity-status" id="riddleStatus" role="status"></div>
-        </article>
-        <article class="activity">
-          <h3>🏆 Dagens quiz</h3>
-          <p>Fem frågor. Varje rätt svar ger 5 poäng.</p>
-          <form id="quizForm">
-            <div id="quizQuestions"></div>
-            <button class="btn" id="quizButton" type="submit">Rätta quiz · max 25 poäng</button>
-          </form>
-          <div class="activity-status" id="quizStatus" role="status"></div>
-        </article>
-        <article class="activity">
-          <h3>🎯 Dagens uppdrag</h3>
-          <p id="missionText"></p>
-          <button class="btn" id="missionButton" type="button">Jag har klarat uppdraget · 15 poäng</button>
-          <div class="activity-status" id="missionStatus" role="status"></div>
-        </article>
+          <div class="weather-main" id="weatherMain" hidden>
+            <div>
+              <div class="weather-temp-line">
+                <span class="weather-temp" id="weatherMainTemp">--°</span>
+                <span class="weather-condition-icon" id="weatherMainIcon" aria-hidden="true">☁</span>
+              </div>
+              <div class="weather-condition" id="weatherMainCondition">Hämtar prognos…</div>
+              <div class="weather-range" id="weatherMainRange"></div>
+            </div>
+            <div class="weather-location">5 DAGAR</div>
+          </div>
+          <svg class="weather-chart" id="weatherChart" viewBox="0 0 500 100" preserveAspectRatio="none" role="img" aria-label="Temperaturtrend de kommande fem dagarna">
+            <defs><linearGradient id="weatherFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#B7E33A" stop-opacity=".24"/><stop offset="1" stop-color="#B7E33A" stop-opacity="0"/></linearGradient></defs>
+            <path class="chart-grid" d="M0 25H500M0 50H500M0 75H500"/>
+            <path class="chart-area" id="weatherChartArea" d=""/>
+            <path class="chart-line" id="weatherChartLine" d=""/>
+            <g id="weatherChartDots"></g>
+          </svg>
+          <div id="forecast" class="forecast"><div class="status">Hämtar väderprognos…</div></div>
+          <div class="weather-foot">
+            <span id="weatherStatus" class="status">Prognos från Open-Meteo</span>
+            <span>Uppdateras automatiskt</span>
+          </div>
+        </section>
       </div>
-      <div class="game-message" id="gameMessage" role="status"></div>
-    </div>
-  </section>
 
-  <section class="login-area" aria-label="Inloggning till Glenns belöningskonto">
-    <div class="auth-panel" id="authPanel">
-      <h3>Logga in på Glenns belöningskonto</h3>
-      <p class="rewards-intro">Logga in en gång på varje dator. Sedan kommer sidan ihåg dig.</p>
-      <form class="auth-form" id="loginForm">
-        <div class="field">
-          <label for="loginEmail">E-post</label>
-          <input id="loginEmail" type="email" autocomplete="username" placeholder="E-postadress" value="" required>
-        </div>
-        <div class="field">
-          <label for="loginPassword">Lösenord</label>
-          <input id="loginPassword" type="password" autocomplete="current-password" required>
-        </div>
-        <button class="btn" id="loginButton" type="submit">Logga in</button>
-      </form>
-      <div class="auth-actions">
-        <button class="text-button" id="resetPasswordButton" type="button">Glömt lösenordet?</button>
+      <div class="right-column">
+        <section class="glass-card rewards-card" id="rewards" aria-labelledby="rewards-title">
+          <div class="rewards-head">
+            <div>
+              <p class="card-kicker">LÄRANDE &amp; SMÅ UTMANINGAR</p>
+              <h2 class="card-title" id="rewards-title">⭐ Dagens uppdrag &amp; belöningar</h2>
+              <p class="rewards-intro">Lös kluringar, samla poäng och lås upp medaljer. Dina framsteg följer med mellan datorerna.</p>
+            </div>
+          </div>
+
+          <div class="game-panel" id="gamePanel" hidden>
+            <div class="playerbar">
+              <div class="playername">Glenns belöningar</div>
+              <div class="playerstats">
+                <span class="stat-pill">🏔️ Nivå <span id="levelValue">1</span></span>
+                <button class="btn secondary signout" id="signOutButton" type="button">Logga ut</button>
+              </div>
+            </div>
+            <div class="points-hero">
+              <div class="points-ring" role="progressbar" aria-label="Poäng till nästa nivå" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="points-ring-track" cx="60" cy="60" r="52"/>
+                  <circle class="points-ring-progress" id="pointsRingProgress" cx="60" cy="60" r="52"/>
+                </svg>
+                <div class="points-ring-copy">
+                  <span class="points-ring-value" id="pointsRingValue">0</span>
+                  <span class="points-ring-label">POÄNG</span>
+                </div>
+              </div>
+              <div class="points-summary">
+                <strong>Fortsätt samla!</strong>
+                <span>Varje kluring, quiz och uppdrag tar dig närmare nästa nivå.</span>
+              </div>
+            </div>
+            <div class="level-panel">
+              <div class="level-meta"><strong>Din nästa nivå</strong><span id="levelProgressText">0 av 50 poäng till nästa nivå</span></div>
+              <div class="level-track" role="progressbar" aria-label="Framsteg till nästa nivå" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0">
+                <div class="level-fill" id="levelProgress"></div>
+              </div>
+            </div>
+            <nav class="mission-actions" aria-label="Dagens aktiviteter">
+              <a class="mission-action primary" href="#riddleActivity"><span class="mission-icon">🧠</span><span>Kluring</span></a>
+              <a class="mission-action" href="#quizActivity"><span class="mission-icon">🏆</span><span>Quiz</span></a>
+              <a class="mission-action" href="#missionActivity"><span class="mission-icon">🎯</span><span>Uppdrag</span></a>
+              <a class="mission-action" href="#pointsRingValue"><span class="mission-icon">⭐</span><span>Poäng</span></a>
+            </nav>
+            <section class="week-panel" aria-label="Veckans framsteg">
+              <div class="week-head">
+                <h3>Senaste sju dagarna</h3>
+                <div class="week-meta">
+                  <span class="week-pill"><span id="weekTasks">0 av 21</span> uppdrag</span>
+                  <span class="week-pill">🔥 <span id="streakValue">0</span> dagar</span>
+                  <span class="week-pill"><span id="weekActiveDays">0 av 7</span></span>
+                </div>
+              </div>
+              <div class="week-track" role="progressbar" aria-label="Aktiviteter senaste sju dagarna" aria-valuemin="0" aria-valuemax="21" aria-valuenow="0">
+                <div class="week-fill" id="weekBar"></div>
+              </div>
+              <div class="week-days" id="weekDays"></div>
+              <p class="week-footnote">En dag räknas som aktiv när du klarar minst en aktivitet.</p>
+            </section>
+            <div class="badges" id="badgeList" aria-label="Medaljer"></div>
+            <div class="activity-grid">
+              <article class="activity" id="riddleActivity">
+                <h3>🧠 Dagens kluring</h3>
+                <p id="riddleText"></p>
+                <form id="riddleForm">
+                  <label class="field"><span>Ditt svar</span><input id="riddleAnswer" type="text" autocomplete="off" placeholder="Skriv ditt svar här" required></label>
+                  <button class="btn" id="riddleButton" type="submit">Svara · 10 poäng</button>
+                </form>
+                <div class="activity-status" id="riddleStatus" role="status"></div>
+              </article>
+              <article class="activity" id="quizActivity">
+                <h3>🏆 Dagens quiz</h3>
+                <p>Fem frågor. Varje rätt svar ger 5 poäng.</p>
+                <form id="quizForm">
+                  <div id="quizQuestions"></div>
+                  <button class="btn" id="quizButton" type="submit">Rätta quiz · max 25 poäng</button>
+                </form>
+                <div class="activity-status" id="quizStatus" role="status"></div>
+              </article>
+              <article class="activity" id="missionActivity">
+                <h3>🎯 Dagens uppdrag</h3>
+                <p id="missionText"></p>
+                <button class="btn" id="missionButton" type="button">Jag har klarat uppdraget · 15 poäng</button>
+                <div class="activity-status" id="missionStatus" role="status"></div>
+              </article>
+            </div>
+            <div class="game-message" id="gameMessage" role="status"></div>
+          </div>
+        </section>
+
+        <section class="glass-card login-card" id="login" aria-label="Inloggning till Glenns belöningskonto">
+          <div class="login-lock" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+          </div>
+          <div class="auth-panel" id="authPanel">
+            <h3>Logga in på Glenns belöningskonto</h3>
+            <p class="rewards-intro">Logga in en gång på varje dator. Sedan kommer sidan ihåg dig.</p>
+            <form class="auth-form" id="loginForm">
+              <div class="field">
+                <label for="loginEmail">E-post</label>
+                <input id="loginEmail" type="email" autocomplete="username" placeholder="E-postadress" value="" required>
+              </div>
+              <div class="field">
+                <label for="loginPassword">Lösenord</label>
+                <input id="loginPassword" type="password" autocomplete="current-password" required>
+              </div>
+              <button class="btn" id="loginButton" type="submit">Logga in</button>
+            </form>
+            <div class="auth-actions">
+              <button class="text-button" id="resetPasswordButton" type="button">Glömt lösenordet?</button>
+            </div>
+            <div class="auth-message" id="authMessage" role="status"></div>
+          </div>
+        </section>
       </div>
-      <div class="auth-message" id="authMessage" role="status"></div>
     </div>
-  </section>
+    <footer>Ha en fin dag, Glenn!</footer>
+  </main>
+</div>
 
-  <footer>Ha en fin dag, Glenn!</footer>
-</main>
 <script>
 const clock=document.getElementById('clock'),date=document.getElementById('date');
 function tick(){const now=new Date();clock.textContent=new Intl.DateTimeFormat('sv-SE',{hour:'2-digit',minute:'2-digit'}).format(now);date.textContent=new Intl.DateTimeFormat('sv-SE',{weekday:'long',day:'numeric',month:'long'}).format(now);}
@@ -617,10 +838,30 @@ tick();setInterval(tick,1000);
 const weatherText={0:['Klart','☀️'],1:['Mestadels klart','🌤️'],2:['Växlande molnighet','⛅'],3:['Mulet','☁️'],45:['Dimma','🌫️'],48:['Frostdimma','🌫️'],51:['Lätt duggregn','🌦️'],53:['Duggregn','🌦️'],55:['Tätt duggregn','🌧️'],56:['Underkylt duggregn','🌧️'],57:['Underkylt duggregn','🌧️'],61:['Lätt regn','🌦️'],63:['Regn','🌧️'],65:['Kraftigt regn','🌧️'],66:['Underkylt regn','🌧️'],67:['Kraftigt underkylt regn','🌧️'],71:['Lätt snöfall','🌨️'],73:['Snöfall','❄️'],75:['Kraftigt snöfall','🌨️'],77:['Snökorn','❄️'],80:['Regnskurar','🌦️'],81:['Regnskurar','🌧️'],82:['Kraftiga regnskurar','🌧️'],85:['Snöbyar','🌨️'],86:['Kraftiga snöbyar','🌨️'],95:['Åska','⛈️'],96:['Åska med hagel','⛈️'],99:['Kraftig åska med hagel','⛈️']};
 async function loadWeather(){
  const box=document.getElementById('forecast'),status=document.getElementById('weatherStatus');
+ const main=document.getElementById('weatherMain');
  try{
   const q='https://api.open-meteo.com/v1/forecast?latitude=59.51839&longitude=17.91128&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum&timezone=Europe%2FStockholm&forecast_days=5';
   const response=await fetch(q,{cache:'no-store'});if(!response.ok)throw new Error('Väderdata kunde inte hämtas');
   const data=await response.json();const d=data.daily;if(!d||!d.time?.length)throw new Error('Ingen prognos tillgänglig');
+  const [mainLabel,mainIcon]=weatherText[d.weather_code[0]]||['Väder','🌡️'];
+  const firstMax=Math.round(d.temperature_2m_max[0]),firstMin=Math.round(d.temperature_2m_min[0]);
+  document.getElementById('weatherMainTemp').textContent=firstMax+'°';
+  document.getElementById('weatherMainIcon').textContent=mainIcon;
+  document.getElementById('weatherMainCondition').textContent=mainLabel;
+  document.getElementById('weatherMainRange').textContent='Lägst '+firstMin+'° · Högst '+firstMax+'°';
+  main.hidden=false;
+  const values=d.temperature_2m_max.map(value=>Number(value));
+  const minValue=Math.min(...values),maxValue=Math.max(...values);
+  const spread=Math.max(1,maxValue-minValue);
+  const points=values.map((value,index)=>{
+    const x=18+index*(464/Math.max(1,values.length-1));
+    const y=78-((value-minValue)/spread)*52;
+    return [x,y];
+  });
+  const linePath=points.map((point,index)=>(index===0?'M':'L')+point[0].toFixed(1)+' '+point[1].toFixed(1)).join(' ');
+  document.getElementById('weatherChartLine').setAttribute('d',linePath);
+  document.getElementById('weatherChartArea').setAttribute('d',linePath+' L '+points[points.length-1][0].toFixed(1)+' 100 L '+points[0][0].toFixed(1)+' 100 Z');
+  document.getElementById('weatherChartDots').innerHTML=points.map(point=>'<circle class="chart-dot" cx="'+point[0].toFixed(1)+'" cy="'+point[1].toFixed(1)+'" r="4"/>').join('');
   box.innerHTML=d.time.map((day,i)=>{
    const [label,icon]=weatherText[d.weather_code[i]]||['Väder','🌡️'];
    const weekday=new Intl.DateTimeFormat('sv-SE',{weekday:'short',day:'numeric'}).format(new Date(day+'T12:00:00'));
@@ -631,7 +872,7 @@ async function loadWeather(){
    return '<div class="day"><div class="day-name">'+weekday+'</div><div class="day-icon" title="'+label+'">'+icon+'</div><div class="temps">'+max+'° / '+min+'°</div><div class="rain">'+precip+'</div></div>';
   }).join('');
   status.textContent='Prognosen uppdateras varje gång sidan öppnas.';
- }catch(e){box.innerHTML='<div class="status">Väderprognosen är tillfälligt otillgänglig.</div>';status.textContent='Kontrollera internetanslutningen och ladda om sidan.';}
+ }catch(e){main.hidden=true;box.innerHTML='<div class="status">Väderprognosen är tillfälligt otillgänglig.</div>';status.textContent='Kontrollera internetanslutningen och ladda om sidan.';}
 }
 loadWeather();setInterval(loadWeather,3600000);
 </script>
