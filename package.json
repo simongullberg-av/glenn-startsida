@@ -1,8 +1,8 @@
 {
   "name": "glenn-startsida",
   "private": true,
-  "version": "2.0.0",
-  "description": "Glenns vintriga startsida med synkade aktiviteter och belöningar",
+  "version": "3.1.0",
+  "description": "Glenns startsida med glassmorphism-design, väder och synkade belöningar",
   "scripts": {
     "test": "node --test tests/*.test.mjs"
   },

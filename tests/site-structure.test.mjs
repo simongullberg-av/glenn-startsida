@@ -98,3 +98,58 @@ test("no private Glenn account credentials are embedded in public files",()=>{
   assert.doesNotMatch(app,/limpanproductions\+glenn@gmail\.com/i);
   assert.doesNotMatch(app,/glennRewardsPassword/i);
 });
+
+
+function relativeLuminance(hex){
+  const rgb=hex.match(/[0-9a-f]{2}/gi).map(value=>parseInt(value,16)/255);
+  const linear=rgb.map(value=>value<=0.04045?value/12.92:((value+0.055)/1.055)**2.4);
+  return .2126*linear[0]+.7152*linear[1]+.0722*linear[2];
+}
+function contrastRatio(foreground,background){
+  const values=[relativeLuminance(foreground),relativeLuminance(background)].sort((a,b)=>b-a);
+  return (values[0]+.05)/(values[1]+.05);
+}
+
+test("text contrast meets WCAG AA on sage and cream surfaces",()=>{
+  assert.ok(contrastRatio("#12302A","#DDE6DA")>=4.5);
+  assert.ok(contrastRatio("#12302A","#F4EDE3")>=4.5);
+  assert.ok(contrastRatio("#3E5A52","#DDE6DA")>=4.5);
+  assert.ok(contrastRatio("#3E5A52","#F4EDE3")>=4.5);
+});
+
+test("glass cards use readable light surfaces and forest-green text",()=>{
+  assert.match(html,/--glass-panel:rgba\\(221,230,218,\\.94\\)/);
+  assert.match(html,/--glass-card:rgba\\(244,237,227,\\.90\\)/);
+  assert.match(html,/--color-secondary:#3E5A52/);
+  assert.match(html,/\\.glass-card\\{[\\s\\S]*?color:var\\(--color-forest\\)/);
+  assert.doesNotMatch(html,/\\.glass-card\\{[^}]*background:rgba\\(30,24,20/);
+});
+
+test("dashboard navigation updates active state and aria-current",()=>{
+  assert.match(html,/function updateActiveDashboardTab\\(/);
+  assert.match(html,/window\\.addEventListener\\("hashchange"/);
+  assert.match(html,/tab\\.classList\\.toggle\\("active",active\\)/);
+  assert.match(html,/tab\\.setAttribute\\("aria-current","page"\\)/);
+  assert.match(html,/rewardAnchors\\.includes\\(hash\\).*?#rewards/s);
+});
+
+test("weather headline identifies daily maximum rather than current temperature",()=>{
+  assert.match(html,/id="weatherMainLabel">DAGENS HÖGSTA TEMPERATUR/);
+  assert.match(html,/id="weatherMainTemp" aria-label="Dagens prognostiserade högsta temperatur"/);
+  assert.match(html,/Prognostiserad högsta temperatur de kommande fem dagarna/);
+  assert.match(html,/temperature_2m_max/);
+});
+
+test("project metadata and documentation use the same release version",()=>{
+  const pkg=JSON.parse(readFileSync(new URL("../package.json",import.meta.url),"utf8"));
+  const readme=readFileSync(new URL("../README.md",import.meta.url),"utf8");
+  assert.equal(pkg.version,"3.1.0");
+  assert.match(readme,/Version 3\\.1\\.0/);
+});
+
+test("the stylesheet contains one consolidated theme without old lime or duplicate overrides",()=>{
+  assert.equal((html.match(/<style>/g)||[]).length,1);
+  assert.doesNotMatch(html,/#B7E33A|#19D3C5|#2B1710/);
+  assert.doesNotMatch(html,/Forest \\/ sage \\/ cerise palette override/);
+  assert.doesNotMatch(html,/background:[^;]*rgba\\(30,24,20/);
+});
